@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090a">
+  <meta name="description" content="Follow a motion command through Arati, inspect measured pool data, and run a Compasless regression on your laptop.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Engineering · Compasless">
+  <meta property="og:description" content="Arati's control path, pool evidence and the tools to reproduce the work.">
+  <meta property="og:url" content="https://compasless.github.io/engineering/">
+  <meta property="og:image" content="https://compasless.github.io/engineering/media/arati-pool.webp">
+  <meta property="og:image:alt" content="Arati's red hull in the pool on 18 December 2026.">
+  <link rel="canonical" href="https://compasless.github.io/engineering/">
+  <link rel="icon" href="../assets/compasless-mark.png" type="image/png">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="engineering.css">
+  <script src="engineering.js" defer></script>
+  <title>Engineering · Compasless</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap head-inner">
+      <a class="brand" href="../"><img src="../assets/compasless-mark.png" width="36" height="36" alt="">Compasless</a>
+      <nav aria-label="Main navigation">
+        <a href="../">Home</a>
+        <a href="../#arati">Arati</a>
+        <a href="./" aria-current="page">Engineering</a>
+        <a href="../#people">People</a>
+      </nav>
+      <a class="github external" href="https://github.com/Compasless">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">From command<br>to thrust.</h1>
+        <p>Follow one move from Arati’s mission file to its thrusters. Then open the pool record and see why a new command used to make the hull sink.</p>
+        <a class="primary" href="#command">Trace a command <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="hero-image">
+        <img src="media/arati-pool.webp" width="1274" height="712" alt="Arati’s red hull holds underwater beside a bright pool light." fetchpriority="high">
+        <figcaption><span>Arati in water</span><a class="external" href="https://compasless.github.io/arati_ws/sauvc-2027.html">18 Dec 2026 pool report</a></figcaption>
+      </figure>
+    </section>
+    <nav class="jump wrap" aria-label="On this page">
+      <a href="#command">Command path</a>
+      <a href="#depth">Depth record</a>
+      <a href="#heave">Heave tuning</a>
+      <a href="#build">Run the code</a>
+    </nav>
+
+    <section class="section wrap" id="command" aria-labelledby="command-title">
+      <div class="section-head">
+        <h2 id="command-title">One forward leg.</h2>
+        <p>The filmed mission requested seven seconds at 20% on the axial pusher. Follow the numeric contract that let the host and the board agree on what “forward” meant.</p>
+      </div>
+      <div class="instrument command">
+        <fieldset id="path-selector" class="path-selector" hidden>
+          <legend class="sr">Command path stage</legend>
+          <label><input type="radio" name="stage" value="goal" checked><span><b>Kutum</b><small>Mission</small></span></label>
+          <label><input type="radio" name="stage" value="wire"><span><b>MAVLink</b><small>Transport</small></span></label>
+          <label><input type="radio" name="stage" value="board"><span><b>Hengla</b><small>Dispatch</small></span></label>
+          <label><input type="radio" name="stage" value="output"><span><b>SROT</b><small>Thrust</small></span></label>
+          <label><input type="radio" name="stage" value="ack"><span><b>ROS 2</b><small>Result</small></span></label>
+        </fieldset>
+        <div class="path-panels">
+          <article class="path-panel" id="stage-goal" data-stage="goal">
+            <div class="command-display">
+              <span>Mission step</span>
+              <strong>MOVE_FORWARD</strong>
+              <code>move_forward(7, gain=20)</code>
+            </div>
+            <div class="stage-copy">
+              <h3>Ask for a move</h3>
+              <p>The mission runner on Kutum asks for a timed forward leg. Depth and heading stay under the board’s control.</p>
+              <a class="link external" href="https://github.com/Compasless/arati_ws/blob/d92a68a37de3aa428670e8c18a2db6711585e065/.claude/context/platform/srot-integration.md#the-video-runs-in-detail">Filmed mission sequence</a>
+            </div>
+          </article>
+          <article class="path-panel" id="stage-wire" data-stage="wire">
+            <div class="command-display">
+              <span>COMMAND_LONG · MAV_CMD_SROT_MOVE</span>
+              <strong>31000</strong>
+              <dl class="wire-params"><div><dt>p1 · verb</dt><dd>0</dd></div><div><dt>p2 · time</dt><dd>7 s</dd></div><div><dt>p3 · gain</dt><dd>0.20</dd></div></dl>
+            </div>
+            <div class="stage-copy">
+              <h3>Encode the request</h3>
+              <p>The onboard MAVLink link carries a zero-based verb, seconds and a normalised command gain. The gain is a command fraction, not a measured speed.</p>
+              <a class="link external" href="https://github.com/Compasless/srot-control-board/blob/21b62571609b289603955fe18e84b0eca3a5ba31/HIGH_LEVEL_COMPUTE_INTEGRATION.md#43-the-move-verb">Wire parameter table</a>
+            </div>
+          </article>
+          <article class="path-panel" id="stage-board" data-stage="board">
+            <div class="command-display">
+              <span>Wire value + offset = internal enum</span>
+              <strong>0 + 1 = 1</strong>
+              <code>movement::Type::FWD</code>
+            </div>
+            <div class="stage-copy">
+              <h3>Decode it on the board</h3>
+              <p>Hengla adds one because its internal enum starts with <code>NONE</code>. The host tests check enum order and the actual offset in the dispatch code independently.</p>
+              <a class="link external" href="https://github.com/Compasless/srot-control-board/blob/21b62571609b289603955fe18e84b0eca3a5ba31/src/comms/mav_commands.cpp#L679-L690">Firmware dispatch</a>
+              <a class="link external" href="https://github.com/Compasless/arati_ws/blob/d92a68a37de3aa428670e8c18a2db6711585e065/src/arati_control/test/test_srot_protocol_drift.py#L187-L215">Enum test</a>
+              <a class="link external" href="https://github.com/Compasless/arati_ws/blob/d92a68a37de3aa428670e8c18a2db6711585e065/src/arati_control/test/test_srot_protocol_drift.py#L467-L484">Offset test</a>
+            </div>
+          </article>
+          <article class="path-panel" id="stage-output" data-stage="output">
+            <div class="command-display">
+              <span>Control loop</span>
+              <strong>500 Hz</strong>
+              <code>mixer → RP2350 → ESCs</code>
+            </div>
+            <div class="stage-copy">
+              <h3>Keep depth and heading</h3>
+              <p>The board closes the loops, mixes thrust and sends output to the ESCs through the co-processor. Arati had seven installed thrusters. A held heading can still drift sideways.</p>
+              <a class="link external" href="https://compasless.github.io/arati_ws/sauvc-2027.html#the-control-stack-is-matured-and-tested-in-water">Water-tested chain</a>
+            </div>
+          </article>
+          <article class="path-panel" id="stage-ack" data-stage="ack">
+            <div class="command-display">
+              <span>Successful terminal reply</span>
+              <strong class="ack">ACCEPTED</strong>
+              <code>COMMAND_ACK · progress = 100</code>
+            </div>
+            <div class="stage-copy">
+              <h3>Close the action</h3>
+              <p>The terminal acknowledgement resolves the move for ROS 2. Earlier progress reports describe a running move. A completed board action reports no measured horizontal position.</p>
+              <a class="link external" href="https://github.com/Compasless/srot-control-board/blob/21b62571609b289603955fe18e84b0eca3a5ba31/HIGH_LEVEL_COMPUTE_INTEGRATION.md#43-the-move-verb">Feedback and result semantics</a>
+            </div>
+          </article>
+        </div>
+      </div>
+      <p class="margin-note">The December pool runs exercised timed motion with depth and heading control. Vision-guided navigation, localisation and horizontal position hold have separate validation work.</p>
+    </section>
+
+    <section class="section wrap" id="depth" aria-labelledby="depth-title">
+      <div class="section-head">
+        <h2 id="depth-title">When forward<br>changed depth.</h2>
+        <p>Entering <code>AUTO</code> could replace the held depth with the current reading and zero the integral effort that kept the hull up. The next forward move inherited that deeper starting point.</p>
+      </div>
+      <div class="split-record">
+        <div class="measure-record">
+          <span class="measure-type">Pool finding · 15 Dec</span>
+          <h3><span>20</span><span class="to">to</span><span>39</span><small> cm</small></h3>
+          <p>The requested depth ratcheted over five moves in a tethered test.</p>
+          <a class="link external" href="https://github.com/Compasless/srot-control-board/commit/94ebac7f15afa84c8c9e12a51cb90b5a74c07dc0">Depth-carry change</a>
+        </div>
+        <div class="repair">
+          <h3>Carry the controller through the handoff.</h3>
+          <p>The change preserves the target and integral state for an armed <code>DEPTH_HOLD → AUTO</code> switch with valid depth. A host regression using the real controller and a simulated heavy hull checks the difference.</p>
+          <a class="link external" href="https://github.com/Compasless/srot-control-board/blob/94ebac7f15afa84c8c9e12a51cb90b5a74c07dc0/test/host/fixtures/depth_carry.cpp">Read the host regression</a>
+        </div>
+      </div>
+
+      <figure class="instrument depth-instrument" aria-labelledby="record-title">
+        <div class="figure-heading">
+          <div><h3 id="record-title">The next recording</h3><p>15 Dec 2026 · first armed AUTO interval in the public CSV</p></div>
+          <div class="sample" id="readout"><span id="sample-time">20:55:39</span><strong id="sample-depth">28.8 cm</strong><span id="sample-mode">Armed · AUTO</span></div>
+        </div>
+        <div class="plot-label" aria-hidden="true">Board depth (cm, positive down)</div>
+        <div class="depth-svg"><div class="plot-shell">
+            <div class="plot-axis" aria-hidden="true"><span>−15</span><span>0</span><span>15</span><span>30</span></div>
+            <svg viewBox="0 0 900 220" preserveAspectRatio="none" role="img" aria-label="Forty-six board depth readings from 20:55:35 to 20:56:20. Deepest sample 28.8 centimetres at 20:55:39. Shading denotes armed AUTO.">
+              <rect class="armed-window" x="40.0" width="840.0" height="220"/>
+              <path class="depth-grid" d="M0,0.0H900 M0,73.333H900 M0,146.667H900 M0,220.0H900"/>
+              <polyline class="depth-line" points="0.0,77.733 20.0,78.222 40.0,74.8 60.0,152.044 80.0,214.133 100.0,206.8 120.0,197.511 140.0,187.733 160.0,183.333 180.0,186.756 200.0,174.044 220.0,169.644 240.0,183.822 260.0,172.578 280.0,167.689 300.0,165.244 320.0,167.689 340.0,169.644 360.0,165.733 380.0,158.4 400.0,177.467 420.0,184.8 440.0,175.022 460.0,173.067 480.0,176.978 500.0,176.0 520.0,173.067 540.0,163.778 560.0,174.533 580.0,173.556 600.0,171.6 620.0,173.556 640.0,164.756 660.0,173.556 680.0,176.978 700.0,178.933 720.0,167.689 740.0,168.178 760.0,176.978 780.0,137.867 800.0,98.267 820.0,113.422 840.0,110.489 860.0,123.689 880.0,94.356 900.0,0.0"/>
+              <circle class="depth-point" cx="0.0" cy="77.733" r="3" data-depth="0.009" data-time="20:55:35" data-mode="Manual" data-armed="disarmed"/>
+              <circle class="depth-point" cx="20.0" cy="78.222" r="3" data-depth="0.010" data-time="20:55:36" data-mode="Manual" data-armed="disarmed"/>
+              <circle class="depth-point" cx="40.0" cy="74.8" r="3" data-depth="0.003" data-time="20:55:37" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="60.0" cy="152.044" r="3" data-depth="0.161" data-time="20:55:38" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point selected" cx="80.0" cy="214.133" r="3" data-depth="0.288" data-time="20:55:39" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="100.0" cy="206.8" r="3" data-depth="0.273" data-time="20:55:40" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="120.0" cy="197.511" r="3" data-depth="0.254" data-time="20:55:41" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="140.0" cy="187.733" r="3" data-depth="0.234" data-time="20:55:42" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="160.0" cy="183.333" r="3" data-depth="0.225" data-time="20:55:43" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="180.0" cy="186.756" r="3" data-depth="0.232" data-time="20:55:44" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="200.0" cy="174.044" r="3" data-depth="0.206" data-time="20:55:45" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="220.0" cy="169.644" r="3" data-depth="0.197" data-time="20:55:46" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="240.0" cy="183.822" r="3" data-depth="0.226" data-time="20:55:47" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="260.0" cy="172.578" r="3" data-depth="0.203" data-time="20:55:48" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="280.0" cy="167.689" r="3" data-depth="0.193" data-time="20:55:49" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="300.0" cy="165.244" r="3" data-depth="0.188" data-time="20:55:50" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="320.0" cy="167.689" r="3" data-depth="0.193" data-time="20:55:51" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="340.0" cy="169.644" r="3" data-depth="0.197" data-time="20:55:52" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="360.0" cy="165.733" r="3" data-depth="0.189" data-time="20:55:53" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="380.0" cy="158.4" r="3" data-depth="0.174" data-time="20:55:54" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="400.0" cy="177.467" r="3" data-depth="0.213" data-time="20:55:55" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="420.0" cy="184.8" r="3" data-depth="0.228" data-time="20:55:56" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="440.0" cy="175.022" r="3" data-depth="0.208" data-time="20:55:57" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="460.0" cy="173.067" r="3" data-depth="0.204" data-time="20:55:58" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="480.0" cy="176.978" r="3" data-depth="0.212" data-time="20:55:59" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="500.0" cy="176.0" r="3" data-depth="0.210" data-time="20:56:00" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="520.0" cy="173.067" r="3" data-depth="0.204" data-time="20:56:01" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="540.0" cy="163.778" r="3" data-depth="0.185" data-time="20:56:02" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="560.0" cy="174.533" r="3" data-depth="0.207" data-time="20:56:03" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="580.0" cy="173.556" r="3" data-depth="0.205" data-time="20:56:04" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="600.0" cy="171.6" r="3" data-depth="0.201" data-time="20:56:05" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="620.0" cy="173.556" r="3" data-depth="0.205" data-time="20:56:06" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="640.0" cy="164.756" r="3" data-depth="0.187" data-time="20:56:07" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="660.0" cy="173.556" r="3" data-depth="0.205" data-time="20:56:08" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="680.0" cy="176.978" r="3" data-depth="0.212" data-time="20:56:09" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="700.0" cy="178.933" r="3" data-depth="0.216" data-time="20:56:10" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="720.0" cy="167.689" r="3" data-depth="0.193" data-time="20:56:11" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="740.0" cy="168.178" r="3" data-depth="0.194" data-time="20:56:12" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="760.0" cy="176.978" r="3" data-depth="0.212" data-time="20:56:13" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="780.0" cy="137.867" r="3" data-depth="0.132" data-time="20:56:14" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="800.0" cy="98.267" r="3" data-depth="0.051" data-time="20:56:15" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="820.0" cy="113.422" r="3" data-depth="0.082" data-time="20:56:16" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="840.0" cy="110.489" r="3" data-depth="0.076" data-time="20:56:17" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="860.0" cy="123.689" r="3" data-depth="0.103" data-time="20:56:18" data-mode="Auto" data-armed="armed"/>
+              <circle class="depth-point" cx="880.0" cy="94.356" r="3" data-depth="0.043" data-time="20:56:19" data-mode="Surface" data-armed="disarmed"/>
+              <circle class="depth-point" cx="900.0" cy="0.0" r="3" data-depth="-0.150" data-time="20:56:20" data-mode="Surface" data-armed="disarmed"/>
+              <line id="depth-cursor" x1="80.0" x2="80.0" y1="0" y2="220"/>
+            </svg>
+          </div>
+          <div class="plot-duration" aria-hidden="true"><span>20:55:35</span><span><i></i>Armed AUTO</span><span>20:56:20</span></div></div>
+        <div class="scrubber" id="scrubber" hidden>
+          <label for="sample-index">Scrub recorded samples</label>
+          <input id="sample-index" type="range" min="0" max="45" value="4" step="1" aria-describedby="record-caption">
+          <div class="sample-jumps" role="group" aria-label="Jump to a recorded sample">
+            <button type="button" data-sample="2">First armed</button>
+            <button type="button" data-sample="4">Deepest sample</button>
+            <button type="button" data-sample="44">First disarmed</button>
+          </div>
+        </div>
+        <figcaption id="record-caption">Board-reported depth sampled once per second. The 46 points include two samples before arming and two after disarm. This CSV contains measured depth only. The 20–39 cm target drift above comes from the separate tethered test.</figcaption>
+        <div class="figure-links">
+          <a class="link" href="media/depth-extract.csv" download>Download these 46 samples</a>
+          <a class="link external" href="https://github.com/Compasless/arati_ws/blob/d92a68a37de3aa428670e8c18a2db6711585e065/docs/evidence/recordings/2026-12-15-untethered-auto.csv">Full session CSV</a>
+          <a class="link external" href="https://github.com/Compasless/arati_ws/blob/d92a68a37de3aa428670e8c18a2db6711585e065/.claude/context/platform/srot-integration.md#second-water-2026-12-15-aratis-own-missions-untethered">Session notes</a>
+        </div>
+      </figure>
+    </section>
+
+    <section class="section wrap" id="heave" aria-labelledby="heave-title">
+      <div class="section-head">
+        <h2 id="heave-title">Measure the wobble.</h2>
+        <p>The hull rocked in roll and pitch, but the strongest clue was in the vertical thrust command. The team compared how much of its variation sat between 1 and 3 Hz.</p>
+      </div>
+      <div class="heave-layout">
+        <figure class="instrument band-chart" aria-labelledby="band-title">
+          <h3 id="band-title">Heave command power in the 1–3 Hz band</h3>
+          <p>18 Dec pool comparison · percentage of command variance</p>
+          <div class="bands" role="img" aria-label="Before tuning, 59 percent. After tuning, 6 percent. The scorecard review threshold is 20 percent. Scale from zero to 100 percent.">
+            <div class="band-scale" aria-hidden="true"><span>0%</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100%</span></div>
+            <div class="band-row current" data-bar="before" aria-hidden="true"><div><span>Before tuning</span><b>59%</b></div><div class="band-track"><i class="fill before"></i><i class="limit"></i></div></div>
+            <div class="band-row" data-bar="after" aria-hidden="true"><div><span>Flown tuning</span><b>6%</b></div><div class="band-track"><i class="fill after"></i><i class="limit"></i></div></div>
+            <div class="band-key" aria-hidden="true"><i></i> 20% review threshold</div>
+          </div>
+          <figcaption>The scorecard removes the mean, resamples on the board clock and measures the band’s share of the remaining signal power. The chart compares published summaries.</figcaption>
+          <a class="link external" href="https://github.com/Compasless/arati_ws/commit/408392a0e3a5f7c3fc84eebee5aae09551e623f2">Pool values and scorer</a>
+        </figure>
+        <div class="heave-reading">
+          <fieldset id="heave-selector" class="segments" hidden>
+            <legend class="sr">Heave tuning case</legend>
+            <label><input type="radio" name="heave" value="before" checked><span>Before tuning</span></label>
+            <label><input type="radio" name="heave" value="after"><span>Flown tuning</span></label>
+          </fieldset>
+          <article data-heave="before">
+            <p class="verdict"><strong>+39 pp</strong> above the review threshold</p>
+            <h3>The command oscillated.</h3>
+            <p>At vertical velocity gain <code>DEPTH_VEL_P=2.0</code>, the heave command oscillated at about 1.7 Hz. Four off-centre vertical thrusters turned some of that heave into torque.</p>
+          </article>
+          <article data-heave="after">
+            <p class="verdict"><strong>−14 pp</strong> below the review threshold</p>
+            <h3>The change quieted the command.</h3>
+            <p>The flown settings reduced the gain to <code>1.0</code> and limited the output slew to <code>0.3</code>. The comparison measures the command, not the hull’s displacement or depth accuracy.</p>
+            <a class="link external" href="https://github.com/Compasless/srot-control-board/commit/f05edaf25e3856d41a474ee39a608fa2fd594004">Flown firmware defaults</a>
+          </article>
+          <a class="link external" href="https://fh1m.me/notes/arati-water-tests/#the-fixes-the-bench-could-not-teach-us">How the crew found the cause</a>
+        </div>
+      </div>
+      <div class="arrival">
+        <h3>Getting there and reporting arrival</h3>
+        <p>In a separate failure the hull held close to target while differentiated pressure noise made it appear to move. The arrival check switched to vertical rate estimated from pressure and acceleration, with a pressure-rate fallback. The regression checks still, moving and off-target cases.</p>
+        <a class="link external" href="https://github.com/Compasless/srot-control-board/pull/217">Fused-rate arrival change</a>
+      </div>
+    </section>
+
+    <section class="section wrap" id="build" aria-labelledby="build-title">
+      <div class="section-head">
+        <h2 id="build-title">Run it on<br>your laptop.</h2>
+        <p>Start with a software test of the ground station’s LoRa bridge. It compiles the production bridge code with simulated clock, serial and radio boundaries, then checks the bytes and scheduling.</p>
+      </div>
+      <div class="workbench">
+        <figure class="bondor">
+          <img src="media/bondor-bench.webp" width="1500" height="523" alt="Bondor's Dive screen on a disarmed bench, showing attitude, heading, depth, pack voltage, RPM channels and messages." loading="lazy">
+          <figcaption>Bondor · disarmed bench screenshot from <a class="link external" href="https://raw.githubusercontent.com/Compasless/arati_ws/d92a68a37de3aa428670e8c18a2db6711585e065/docs/imgs/bondor/bondor-dive.webp">the project documentation</a></figcaption>
+        </figure>
+        <div class="quickstart">
+          <h3>Bridge regression</h3>
+          <p>Requires Git, Python 3 and a C++17 <code>g++</code>.</p>
+          <div class="code-toolbar" id="code-toolbar" hidden><button type="button" id="copy-commands">Copy commands</button><span id="copy-status" role="status"></span></div>
+          <pre tabindex="0" aria-label="Shell commands for the bridge regression"><code id="quickstart-code">git clone https://github.com/Compasless/srot-ground-station.git
+cd srot-ground-station
+git checkout 3aa02a5cdce8d9c57d36e361ecd564997852eece
+python3 tests/bridge/run.py</code></pre>
+          <p class="terminal-result"><samp>Bridge slot regressions: 14 passed, 0 failed</samp></p>
+          <p>These cases cover receipts, command expiry, queue priority and missing heartbeats. Radio delivery in water needs its own test.</p>
+          <a class="link external" href="https://github.com/Compasless/srot-ground-station/blob/3aa02a5cdce8d9c57d36e361ecd564997852eece/tests/bridge/README.md">Fixture documentation</a>
+        </div>
+      </div>
+
+      <h3 class="repo-heading">Engineering repositories</h3>
+      <ul class="repo-list">
+        <li><h4>Arati workspace</h4><p>ROS 2 mission runner, perception and integration.</p><div><a class="link external" href="https://github.com/Compasless/arati_ws">Source<span class="sr"> for Arati</span></a><a class="link external" href="https://github.com/Compasless/arati_ws#run-it">Workspace setup</a></div></li>
+        <li><h4>SROT control board</h4><p>Hengla’s control loops and the RP2350 coprocessor.</p><div><a class="link external" href="https://github.com/Compasless/srot-control-board">Source<span class="sr"> for SROT control board</span></a><a class="link external" href="https://github.com/Compasless/srot-control-board/tree/main/test/host">Host regressions</a></div></li>
+        <li><h4>SROT power subsystem</h4><p>Magnetic thruster cutoff and calibrated pack telemetry.</p><div><a class="link external" href="https://github.com/Compasless/srot_power_subsystem">Source<span class="sr"> for SROT power subsystem</span></a><a class="link external" href="https://github.com/Compasless/srot_power_subsystem/blob/main/docs/INTEGRATION.md">Integration notes</a></div></li>
+        <li><h4>Bondor ground station</h4><p>Desktop operator station and the LoRa bridge.</p><div><a class="link external" href="https://github.com/Compasless/srot-ground-station">Source<span class="sr"> for Bondor</span></a><a class="link external" href="https://github.com/Compasless/srot-ground-station/tree/main/bondor">Desktop setup</a></div></li>
+        <li><h4>SROT ESC firmware</h4><p>Reversible thruster firmware. Hardware qualification is pending.</p><div><a class="link external" href="https://github.com/Compasless/srot-esc-firmware">Source<span class="sr"> for SROT ESC firmware</span></a><a class="link external" href="https://github.com/Compasless/srot-esc-firmware/blob/main/docs/BUILD.md">Source build</a></div></li>
+        <li><h4>SROT ESC flasher</h4><p>ESP32 interface for compatible ESC bootloaders.</p><div><a class="link external" href="https://github.com/Compasless/srot-esc-flasher">Source<span class="sr"> for SROT ESC flasher</span></a><a class="link external" href="https://github.com/Compasless/srot-esc-flasher/blob/main/docs/ESC_FLASHING.md">Bench documentation</a></div></li>
+        <li><h4>SROT ESC configurator</h4><p>Browser workbench for inspecting and configuring ESCs.</p><div><a class="link external" href="https://github.com/Compasless/srot-esc-configurator">Source<span class="sr"> for SROT ESC configurator</span></a><a class="link external" href="../srot-esc-configurator/">Open configurator</a></div></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <a class="brand" href="../"><img src="../assets/compasless-mark.png" width="36" height="36" alt="">Compasless</a>
+      <p>Open-source robotics from Dhaka.</p>
+      <a class="link external" href="https://github.com/Compasless">GitHub</a>
+      <a class="link" href="#main">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+</body>
+</html>
