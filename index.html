@@ -37,7 +37,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <h1 id="hero-title">Find the problem.<br>Solve it, anyhow.</h1>
-        <p>Compasless builds open-source robots in Dhaka, Bangladesh. We follow every decision from the sensor to the motor and publish what happens in between.</p>
+        <p>We’re Compasless, an open-source robotics company in Dhaka. Our first robot swims on its own. We publish the code, the tests and the mistakes that got it there.</p>
         <div class="hero-actions">
           <a class="primary" href="#film"><span class="play-icon" aria-hidden="true"></span> Watch Arati swim</a>
           <a class="inline" href="#source">View source <span aria-hidden="true">↓</span></a>
@@ -110,7 +110,7 @@
                 <circle data-phase="5" cx="113" cy="56" r="5"/>
                 <path class="route-arrow" d="M141 34L146 39L141 44M176 75L171 80L176 85"/>
               </svg>
-              <figcaption>Command sequence · schematic, not a measured track</figcaption>
+              <figcaption>Mission sequence · schematic</figcaption>
             </figure>
             <ol class="chapters" aria-label="Film chapters">
               <li data-time="4"><a href="assets/mission.mp4#t=4"><time datetime="PT4S">00:04</time><span>Release and dive</span></a><p>Hands off. Arati dives with the tether already removed.</p></li>
@@ -124,10 +124,11 @@
           </div>
         </div>
         <div class="film-links">
+          <a class="inline" href="turns/">Explore 15 measured turns <span aria-hidden="true">→</span></a>
           <a class="inline out" href="https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal">Original submission</a>
           <a class="inline out" href="https://compasless.github.io/arati_ws/sauvc-2027.html">Pool report</a>
         </div>
-        <p class="boundary"><strong>Demonstrated in water:</strong> the untethered command path, heading and depth control, timed legs, turns and a physical thruster cutoff. Visual navigation, bottom-track velocity and horizontal position hold remain separate tests.</p>
+        <p class="boundary">In the pool, Arati held depth and heading, swam timed legs and turned under its own control. A diver cut thruster power with a physical switch. Visual navigation, bottom tracking and horizontal position hold still need water tests.</p>
       </div>
     </section>
 
@@ -190,14 +191,14 @@
     <section id="people" class="wrap section people" aria-labelledby="people-title">
       <div class="section-intro">
         <h2 id="people-title">Both of us.</h2>
-        <p>In September 2026, Muhammad Fahim Faisal and Rakibul Islam left BRACU Duburi on principle. They started again together in Dhaka, building a vehicle they could follow from a line of mission code to the water it displaced.</p>
+        <p>We left BRACU Duburi on principle in September 2026. We still loved the work. So we started Compasless in Dhaka and gave ourselves a question to answer together. Could we build a robot, let go of it and explain every decision it made on the way back?</p>
       </div>
       <div class="founders">
-        <article><h3>Muhammad Fahim Faisal</h3><p>Fahim works on how machines see and decide. On Kutum he wrote the ROS 2 mission language that lets a pool route become a series of goals. His pool notes follow each goal all the way into the controller and check what the hull actually did.</p><a class="inline out" href="https://fh1m.me/">Fahim’s work</a><a class="inline out" href="https://fh1m.me/notes/compasless-photon-to-thrust/">From photon to thrust</a></article>
-        <article><h3>Rakibul Islam</h3><p>Rakibul leads the vehicle hardware and SROT electronics. Hengla is where his firmware turns a goal into thrust, holds the hull steady and reads back motor speed. His work extends from the thruster bench to Bondor, where the crew can see what the board sees.</p><a class="inline out" href="https://rakibulislam1.github.io/portfolio/">Rakibul’s work</a><a class="inline out" href="https://github.com/Compasless/srot-control-board">SROT and Hengla</a></article>
+        <article><div class="portrait fahim"><img src="assets/fahim.webp" loading="lazy" decoding="async" alt="Portrait of Muhammad Fahim Faisal"></div><h3>Muhammad Fahim Faisal</h3><p>Fahim has worked on thrust-vector control for rockets and vision for underwater robots. He wrote the mission language Arati runs on Kutum. When a dive went on long after the hull had settled, he followed the command into the firmware to find out why.</p><a class="inline out" href="https://fh1m.me/">Fahim’s work</a><a class="inline out" href="https://fh1m.me/notes/compasless-photon-to-thrust/">From photon to thrust</a></article>
+        <article><div class="portrait rakibul"><img src="assets/rakibul.webp" loading="lazy" decoding="async" alt="Portrait of Rakibul Islam"></div><h3>Rakibul Islam</h3><p>Rakibul has built maze solvers and the electronics for an autonomous rover. He leads Arati’s hardware, the SROT board and Hengla firmware. It was Rakibul who spotted the hull dipping a little each time Arati was asked to move.</p><a class="inline out" href="https://rakibulislam1.github.io/portfolio/">Rakibul’s work</a><a class="inline out" href="https://github.com/Compasless/srot-control-board">SROT and Hengla</a></article>
       </div>
       <div class="story">
-        <div><h3>Why Arati?</h3><p>In Satyajit Ray’s <i>Mahanagar</i>, Arati resigns when her boss refuses to apologise to Edith, a colleague she knows has been wronged. On the stairs, her husband stands beside her. She hopes one of them will find work. He says both. Fahim named the robot for Arati and for the question the film leaves with the people who stay beside someone who speaks up.</p><a class="inline out" href="https://compasless.github.io/arati_ws/why-arati.html">Read Fahim’s full essay</a></div>
+        <div><h3>Why Arati?</h3><p>In Satyajit Ray’s <i>Mahanagar</i>, Arati resigns when her boss refuses to apologise to Edith, a colleague she knows has been wronged. On the stairs, her husband stands beside her. She hopes one of them will find work. He says both. Fahim named the vehicle after her. Now that we get to decide how this place works, we ask ourselves the same question. When someone here speaks up, will we stand beside them?</p><a class="inline out" href="https://compasless.github.io/arati_ws/why-arati.html">Read Fahim’s full essay</a></div>
         <blockquote><p lang="bn">কী হবে, জানতাম না।<br>পাশে কে থাকবে, জানতাম।</p><p>I didn’t know what would happen. I knew who would be beside me.</p><footer>— Muhammad Fahim Faisal</footer></blockquote>
       </div>
     </section>

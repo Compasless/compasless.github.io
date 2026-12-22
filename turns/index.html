@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How close is 90°? · Compasless</title>
+<meta name="description" content="Explore the 15 measured turns from Arati’s five untethered runs in Dhaka on 18 December 2026.">
+<link rel="canonical" href="https://compasless.github.io/turns/">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:image" content="https://compasless.github.io/assets/social.jpg">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="turns.css">
+<script src="turns.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="../"><img width="48" height="48" src="../assets/compasless-mark.png" alt="">COMPASLESS</a><a href="../">← Home</a></header>
+<main>
+<article class="instrument">
+<div class="title">
+<p class="kicker"><span>Arati</span> / Pool log &nbsp; 18 Dec 2026</p>
+<h1>How close is 90°?</h1>
+<p>Two right turns to come about. Two more on the way back. We asked Arati to swim that route five times. Of the three turns we could measure, turn three came up shortest every time.</p>
+</div>
+<figure hidden>
+<svg viewBox="0 0 500 500" aria-hidden="true">
+<defs><radialGradient id="surface"><stop offset=".6" stop-color="#101011"/><stop offset=".98" stop-color="#1b1b1d"/><stop offset="1" stop-color="#101011"/></radialGradient></defs>
+<circle cx="250" cy="250" r="240" fill="url(#surface)" stroke="#39393a"/>
+<g id="ticks"></g>
+<circle cx="250" cy="250" r="159" fill="none" stroke="#484849" stroke-width="1"/>
+<g class="north"><text x="250" y="64">N</text><text x="436" y="250">E</text><text x="250" y="436">S</text><text x="64" y="250">W</text></g>
+<g id="sector">
+<path id="trace" fill="none" stroke="currentColor" stroke-width="14" />
+<circle cx="250" cy="91" r="7" fill="white" stroke="#111" stroke-width="2"/>
+<path id="needle" d="M250 77l-10 33 10-6 10 6Z" fill="currentColor" stroke="#111" stroke-width="2"/>
+</g>
+<text id="dial-label" x="250" y="190"></text>
+<text id="angle" x="250" y="261"></text>
+<text id="error" x="250" y="316"></text>
+</svg>
+<figcaption aria-live="polite" aria-atomic="true"></figcaption>
+</figure>
+<div class="readings">
+<p hidden id="hint">Choose a reading to see the change in heading.</p>
+<table aria-label="Reported clockwise turns, in degrees">
+<thead><tr><th scope="col">Run</th><th scope="col">Turn 2</th><th scope="col">Turn 3</th><th scope="col">Turn 4</th></tr></thead>
+<tbody>
+<tr data-headings="95 184.4 272.8 2.1"><th scope="row">Rehearsal</th><td>89.4°</td><td>88.4°</td><td>89.3°</td></tr>
+<tr data-headings="87.5 177.4 266 355.4"><th scope="row">Take 1</th><td>89.9°</td><td>88.6°</td><td>89.4°</td></tr>
+<tr data-headings="86.4 175.9 264.5 353.9"><th scope="row">Take 2</th><td>89.5°</td><td>88.6°</td><td>89.5°</td></tr>
+<tr data-headings="87.7 177.7 266.5 355.8"><th scope="row">Take 3</th><td>90.0°</td><td>88.8°</td><td>89.4°</td></tr>
+<tr data-headings="85.5 175.1 264.4 353.9"><th scope="row">Take 4</th><td>89.6°</td><td>89.3°</td><td>89.5°</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<section class="reading-note">
+<div><p class="kicker">Reading the instrument</p><h2>Crossing north</h2></div>
+<div>
+<p>On the rehearsal’s last turn the compass went from 272.8° to 2.1°. It passed through north, so we add the last 87.2° of one revolution to the first 2.1° of the next. That gives 89.3° clockwise.</p>
+<p>The board recorded a heading after each turn. Four headings give us three changes. We don’t have the starting heading in the published table, so the first column shows turn two.</p>
+<p>We kept the angles as published. Take 3’s last turn is listed as 89.4°, though the displayed headings give 89.3°. These measurements describe heading alone. Arati could hold a heading while drifting sideways.</p>
+<p class="links"><a href="https://github.com/Compasless/arati_ws/blob/d92a68a37de3aa428670e8c18a2db6711585e065/.claude/context/platform/srot-integration.md#the-video-runs-in-detail">Read the original log ↗</a><a href="turns.csv" download>Download CSV ↓</a></p>
+</div>
+</section>
+</main>
+<footer><a href="../">← Compasless</a><a href="https://compasless.github.io/arati_ws/#sauvc-video">Watch the film ↗</a></footer>
+</body>
+</html>

@@ -138,3 +138,55 @@ release.addEventListener("pause", () => {
 });
 release.addEventListener("ended", resetRelease);
 release.addEventListener("error", resetRelease);
+
+// The cursor tracks the film edit. It never represents measured XY position.
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const cursor = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+cursor.setAttribute("class", "film-cursor");
+cursor.setAttribute("r", "5");
+document.querySelector(".route svg").append(cursor);
+const legs = phases.slice(0, -1).map((path, i) => ({
+  path, length: path.getTotalLength(),
+  begin: Number(chapters[i].dataset.time),
+  end: Number(chapters[i + 1].dataset.time),
+}));
+let raf;
+function drawCursor() {
+  cancelAnimationFrame(raf);
+  const t = mission.currentTime;
+  const leg = legs.find(item => t >= item.begin && t < item.end);
+  cursor.style.display = !leg || reduceMotion.matches ? "none" : "block";
+  if (leg && !reduceMotion.matches) {
+    const point = leg.path.getPointAtLength(leg.length * (t - leg.begin) / (leg.end - leg.begin));
+    cursor.setAttribute("cx", point.x);
+    cursor.setAttribute("cy", point.y);
+  }
+  if (!mission.paused && !mission.ended && !reduceMotion.matches) raf = requestAnimationFrame(drawCursor);
+}
+for (const event of ["playing", "seeked", "pause", "ended"]) mission.addEventListener(event, drawCursor);
+reduceMotion.addEventListener("change", drawCursor);
+drawCursor();
+
+document.querySelector('.hero-actions a[href="#film"]').addEventListener("click", event => {
+  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  release.pause();
+  // Leave native controls available when the browser declines playback.
+  mission.play().catch(() => {});
+});
+release.addEventListener("playing", () => mission.pause());
+mission.addEventListener("playing", () => release.pause());
+
+if ("IntersectionObserver" in window) {
+  const chart = document.querySelector(".comparison");
+  const observer = new IntersectionObserver(entries => {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    if (reduceMotion.matches) return;
+    chart.querySelectorAll(".bar-track span").forEach(bar => {
+      bar.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {
+        duration: 620, easing: "cubic-bezier(.25,.7,.2,1)"
+      });
+    });
+  }, {threshold: 0.25});
+  observer.observe(chart);
+}

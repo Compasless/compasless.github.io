@@ -299,3 +299,16 @@ code { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: no-preference) {
   a, button { transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out; }
 }
+
+/* Public portraits from the two founders' portfolios. */
+.founders article { min-width: 0; }
+.portrait { width: 100%; aspect-ratio: 1.64; margin: 0 0 1.5rem; overflow: hidden; background: #38393b; }
+.portrait img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.portrait.fahim img { object-position: 50% 37%; transform: scale(1.56); transform-origin: 94% 50%; }
+.portrait.rakibul img { object-position: 50% 22%; }
+.route .film-cursor { fill: var(--ink); stroke: #b8191a; stroke-width: 2; }
+.bar-track span { transform-origin: left center; }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes assembly { from { opacity: .2; } to { opacity: 1; } }
+  .hero-frame img { animation: assembly .58s ease-out; }
+}
