@@ -1,0 +1,14 @@
+@font-face{font-family:"Zed Mono";src:url("fonts/zed-mono-extended.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Zed Mono";src:url("fonts/zed-mono-extendedbold.woff2") format("woff2");
+  font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Zed Sans";src:url("fonts/zed-sans-extended.woff2") format("woff2");
+  font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Zed Sans";src:url("fonts/zed-sans-extendedbold.woff2") format("woff2");
+  font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Zed Sans";src:url("fonts/zed-sans-extendeditalic.woff2") format("woff2");
+  font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Manrope";src:url("fonts/manrope-latin.woff2") format("woff2");
+  font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Arati Bengali";src:url("fonts/noto-bengali-arati.woff2") format("woff2");
+  font-weight:100 900;font-display:swap;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC}

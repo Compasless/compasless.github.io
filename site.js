@@ -1,192 +1,144 @@
-const viewDescriptions = {
-  iso: ["isometric view", "The red frame, clear hull and thrusters seen together."],
-  bow: ["bow view", "Arati's frame and thruster mounts seen from the front."],
-  "low-three": ["low angle", "The frame and underside seen from below and to one side."],
-  plan: ["plan view", "Arati's long central hull and thruster layout seen from above."],
-  "quarter-aft": ["aft quarter view", "The rear of the frame and stern thruster seen at an angle."],
+'use strict';
+const $ = s => document.querySelector(s);
+const all = s => [...document.querySelectorAll(s)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const slides = all('[data-slide]');
+const picture = $('#car');
+let current = 0;
+function view(i) {
+  current = (i + slides.length) % slides.length;
+  const btn = slides[current];
+  for (const b of slides) b.setAttribute('aria-pressed', b === btn);
+  picture.src = btn.querySelector('img').src;
+  picture.alt = btn.dataset.alt;
+  $('.view-name b').textContent = '0' + (current + 1);
+  $('.view-name strong').textContent = btn.getAttribute('aria-label');
+  if (!reduced.matches) picture.animate([{opacity:.3, transform:'translateY(5px)'}, {opacity:1, transform:'none'}], {duration:300,easing:'ease-out'});
+}
+$('.console').hidden = false;
+slides.forEach((btn, i) => btn.onclick = () => view(i));
+$('.arrows button').onclick = () => view(current - 1);
+$('.arrows button:last-child').onclick = () => view(current + 1);
+$('.console').onkeydown = e => {
+  if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  view(current + (e.key === 'ArrowRight' ? 1 : -1));
+  slides[current].focus({preventScroll:true});
+};
+let start;
+$('.gallery').onpointerdown = e => { start = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
+$('.gallery').onpointerup = e => {
+  if (Math.abs(e.clientX - start) > 42) view(current + Math.sign(start - e.clientX));
 };
 
-const viewPicker = document.querySelector(".view-picker");
-const viewImage = document.querySelector("#vehicle-image");
-const viewCaption = document.querySelector("#vehicle-caption");
-
-viewPicker.hidden = false;
-viewCaption.setAttribute("aria-live", "polite");
-viewPicker.addEventListener("click", (event) => {
-  const view = event.target.closest("[data-view]");
-  if (!view || view.getAttribute("aria-pressed") === "true") return;
-
-  const [label, description] = viewDescriptions[view.dataset.view];
-  viewImage.src = `assets/arati-${view.dataset.view}.webp`;
-  viewImage.alt = `CAD assembly of Arati, ${label}. ${description}`;
-  viewCaption.textContent = `Arati assembly · ${label}`;
-  viewPicker.querySelector('[aria-pressed="true"]').setAttribute("aria-pressed", "false");
-  view.setAttribute("aria-pressed", "true");
-});
-
-const mission = document.querySelector("#mission-video");
-const filmError = document.querySelector(".film-error");
-const chapters = Array.from(document.querySelectorAll(".chapters li"));
-const phases = Array.from(document.querySelectorAll("[data-phase]"));
-const chapterDetail = document.querySelector("#chapter-detail");
-let activeChapter = -1;
-let pendingSeek = null;
-
-function updateChapter(index) {
-  if (index === activeChapter) return;
-
-  chapters[activeChapter]?.querySelector("a").removeAttribute("aria-current");
-  phases[activeChapter]?.classList.remove("active");
-  activeChapter = index;
-  chapterDetail.textContent = "The pool lights catch Arati and its reflection at the surface.";
-  if (index >= 0) {
-    chapters[index].querySelector("a").setAttribute("aria-current", "true");
-    phases[index].classList.add("active");
-    chapterDetail.textContent = chapters[index].querySelector("p").textContent;
-  }
-}
-
-function syncChapter() {
-  const index = chapters.findLastIndex((chapter) => mission.currentTime >= Number(chapter.dataset.time));
-  updateChapter(index);
-}
-
-chapterDetail.hidden = false;
-chapterDetail.textContent = "The pool lights catch Arati and its reflection at the surface.";
-chapters.forEach((chapter, index) => {
-  chapter.querySelector("p").hidden = true;
-  const link = chapter.querySelector("a");
-  link.addEventListener("click", (event) => {
-    if (mission.error || !filmError.hidden || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey) return;
-
-    event.preventDefault();
-    const time = Number(chapter.dataset.time);
-    if (mission.readyState === 0) {
-      if (pendingSeek === null) mission.load();
-      pendingSeek = time;
-    } else {
-      mission.currentTime = time;
-    }
-    updateChapter(index);
-  });
-});
-
-mission.addEventListener("loadedmetadata", () => {
-  if (pendingSeek !== null) {
-    mission.currentTime = pendingSeek;
-    pendingSeek = null;
-  }
-  syncChapter();
-});
-
-function showFilmError() {
-  pendingSeek = null;
-  filmError.hidden = false;
-}
-
-mission.addEventListener("error", showFilmError);
-mission.querySelector("source").addEventListener("error", showFilmError);
-mission.addEventListener("timeupdate", syncChapter);
-mission.addEventListener("seeked", syncChapter);
-
-const release = document.querySelector("#release-motion");
-const releaseStill = document.querySelector("#release-still");
-const releaseToggle = document.querySelector("#release-toggle");
-const releaseLabel = document.querySelector("#release-label");
-const releaseDate = document.querySelector("#release-date");
-
-function resetRelease() {
-  release.hidden = true;
-  releaseStill.hidden = false;
-  releaseLabel.textContent = "Arati · Low-angle assembly render";
-  releaseDate.hidden = true;
-  releaseToggle.textContent = "Play release clip";
-}
-
-releaseToggle.hidden = false;
-releaseToggle.addEventListener("click", async () => {
-  if (!release.paused) {
-    release.pause();
-    if (!release.hidden) releaseToggle.textContent = "Resume release clip";
-    return;
-  }
-  if (!release.getAttribute("src")) release.src = release.dataset.src;
-
-  try {
-    await release.play();
-  } catch (error) {
-    if (error.name === "AbortError") return;
-    resetRelease();
-    releaseToggle.textContent = "Release clip unavailable";
-    releaseToggle.disabled = true;
-  }
-});
-
-release.addEventListener("playing", () => {
-  if (release.paused) return;
-  release.hidden = false;
-  releaseStill.hidden = true;
-  releaseLabel.textContent = "Arati · Poolside camera";
-  releaseDate.hidden = false;
-  releaseToggle.textContent = "Pause release clip";
-});
-release.addEventListener("pause", () => {
-  if (!release.hidden && release.paused && !release.ended) {
-    releaseToggle.textContent = "Resume release clip";
-  }
-});
-release.addEventListener("ended", resetRelease);
-release.addEventListener("error", resetRelease);
-
-// The cursor tracks the film edit. It never represents measured XY position.
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const cursor = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-cursor.setAttribute("class", "film-cursor");
-cursor.setAttribute("r", "5");
-document.querySelector(".route svg").append(cursor);
-const legs = phases.slice(0, -1).map((path, i) => ({
-  path, length: path.getTotalLength(),
-  begin: Number(chapters[i].dataset.time),
-  end: Number(chapters[i + 1].dataset.time),
-}));
-let raf;
-function drawCursor() {
-  cancelAnimationFrame(raf);
-  const t = mission.currentTime;
-  const leg = legs.find(item => t >= item.begin && t < item.end);
-  cursor.style.display = !leg || reduceMotion.matches ? "none" : "block";
-  if (leg && !reduceMotion.matches) {
-    const point = leg.path.getPointAtLength(leg.length * (t - leg.begin) / (leg.end - leg.begin));
-    cursor.setAttribute("cx", point.x);
-    cursor.setAttribute("cy", point.y);
-  }
-  if (!mission.paused && !mission.ended && !reduceMotion.matches) raf = requestAnimationFrame(drawCursor);
-}
-for (const event of ["playing", "seeked", "pause", "ended"]) mission.addEventListener(event, drawCursor);
-reduceMotion.addEventListener("change", drawCursor);
-drawCursor();
-
-document.querySelector('.hero-actions a[href="#film"]').addEventListener("click", event => {
-  if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  release.pause();
-  // Leave native controls available when the browser declines playback.
-  mission.play().catch(() => {});
-});
-release.addEventListener("playing", () => mission.pause());
-mission.addEventListener("playing", () => release.pause());
-
-if ("IntersectionObserver" in window) {
-  const chart = document.querySelector(".comparison");
-  const observer = new IntersectionObserver(entries => {
-    if (!entries[0].isIntersecting) return;
-    observer.disconnect();
-    if (reduceMotion.matches) return;
-    chart.querySelectorAll(".bar-track span").forEach(bar => {
-      bar.animate([{transform: "scaleX(0)"}, {transform: "scaleX(1)"}], {
-        duration: 620, easing: "cubic-bezier(.25,.7,.2,1)"
-      });
+function single(root, onChange) {
+  const nodes = all(root+' details');
+  nodes.forEach((node, i) => {
+    node.querySelector('summary').addEventListener('click', e => {
+      e.preventDefault();
+      nodes.forEach(n => n.open = n === node);
+      onChange(node,i);
     });
-  }, {threshold: 0.25});
-  observer.observe(chart);
+  });
 }
+single('.pages', (_,index) => all('.exhibits figure').forEach((fig,i)=>fig.hidden = index !== i));
+let inspect;
+single('#layers', (node,index) => {
+  if (inspect) inspect(+node.dataset.group);
+  else {
+    const still = $('#fallback');
+    still.src='assets/arati/'+['exploded','roll','plan','exploded'][index]+'.webp';
+    still.alt=['Arati’s separated parts.','Outboard roll propeller.','Plan view of the central housing.','Electronics exposed in the middle of the assembly.'][index];
+  }
+});
+const assemble = async () => {
+  try {
+    const { mount } = await import('./viewer.js');
+    inspect = await mount($('#model'));
+    inspect(+$('#layers details[open]').dataset.group);
+  } catch {
+    $('#fallback').hidden = false;
+    $('.tools').hidden = $('.scale').hidden = $('.axes').hidden = true;
+    $('#model canvas')?.remove();
+  }
+};
+if ('IntersectionObserver' in window) {
+  const load = new IntersectionObserver(entries => {
+    if (entries.some(e=>e.isIntersecting)) { load.disconnect(); assemble(); }
+  }, {rootMargin:'180px'});
+  load.observe($('#model'));
+} else assemble();
+
+// Both tracks share the submission edit's clock. Keep native seeking, captions and fullscreen.
+const film = $('#mission'), deck = $('#deck'), play = $('.roll');
+const links = all('.seeker a'), paths = all('[data-phase]');
+const sync = (force=false) => {
+  if (deck.readyState && (force || Math.abs(film.currentTime - deck.currentTime) > .18)) deck.currentTime = film.currentTime;
+};
+let last = -2;
+function update() {
+  const t=film.currentTime;
+  $('#counter').textContent='00:'+String(Math.floor(t)).padStart(2,'0');
+  let n = links.filter(a => +a.dataset.time <= t).length - 1;
+  if (n !== last) {
+    links.forEach((a,i) => i===n ? a.setAttribute('aria-current','step') : a.removeAttribute('aria-current'));
+    paths.forEach((p,i) => p.classList.toggle('active',i===n));
+    $('#caption').textContent = n<0 ? 'Follow the same run from the deck and below the surface.' : links[n].dataset.text;
+    $('.camera-a').dataset.phase=$('#caption').textContent;
+    last=n;
+  }
+  if (!film.seeking) sync();
+}
+function follow() {
+  if (film.paused || film.ended) return;
+  if (!deck.hasAttribute('src')) deck.src = deck.dataset.src;
+  deck.muted = true;
+  deck.playbackRate = film.playbackRate;
+  sync();
+  if (deck.paused) deck.play().catch(error=>{ if(error.name!=='AbortError')oneCamera(); });
+}
+$('#caption').textContent='Follow the same run from the deck and below the surface.';
+$('.camera-a').hidden=false;
+$('.cameras').classList.remove('single');
+$('.camera-a').dataset.phase=$('#caption').textContent;
+const oneCamera = () => {
+  $('.camera-a').hidden = true;
+  $('.cameras').classList.add('single');
+  $('#caption').textContent = 'Underwater camera only. Choose a chapter to follow the run.';
+  $('#caption').style.display = 'block';
+};
+deck.onerror=oneCamera;
+function unavailable() {
+  deck.pause();
+  play.hidden=true;
+  $('.film-error').hidden=false;
+  $('.seeker').hidden=$('.phase').hidden=true;
+  $('.cameras').hidden=true;
+}
+function runFilm(){
+  film.play().catch(error=>{
+    if (error.name==='NotSupportedError') unavailable();
+    else if(film.paused && !film.error) play.hidden=false;
+  });
+}
+film.querySelector('source').onerror=unavailable;
+play.hidden=false;
+play.onclick = runFilm;
+film.onplay = () => { play.hidden=true; follow(); };
+film.onplaying = follow;
+deck.onloadedmetadata = () => sync(true);
+film.onwaiting = film.onseeking = () => deck.pause();
+film.onpause = () => {deck.pause();play.hidden=false;};
+film.onerror=unavailable;
+film.onseeked = () => {sync(true);update();follow();};
+film.ontimeupdate = update;
+film.onratechange = () => deck.playbackRate = film.playbackRate;
+links.forEach(a => a.onclick = e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); film.currentTime = +a.dataset.time;
+  runFilm();
+});
+$('.product .launch').onclick = e => {
+  if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) runFilm();
+};
+document.addEventListener('visibilitychange',()=>{if (document.hidden) film.pause()});

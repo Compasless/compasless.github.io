@@ -3,104 +3,158 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#121314">
+  <meta name="theme-color" content="#08090a">
   <meta name="description" content="Compasless builds open-source robots in Dhaka, Bangladesh. Watch Arati swim untethered, trace its controls, and build from the source.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Compasless — Open-source robotics from Dhaka">
   <meta property="og:description" content="Follow Arati from the first pool release to the code and electronics that make it swim.">
   <meta property="og:url" content="https://compasless.github.io/">
-  <meta property="og:image" content="https://compasless.github.io/assets/social.jpg">
+  <meta property="og:image" content="https://compasless.github.io/assets/arati-social.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Arati's red hull passes a pool light underwater during its untethered run.">
+  <meta property="og:image:alt" content="Arati in three-quarter view. Red fairings, twin white housings and a clear pressure tube.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://compasless.github.io/">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="site.css">
   <script src="site.js" defer></script>
   <title>Compasless — Open-source robotics from Dhaka</title>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead" id="top">
-    <a class="brand" href="#top"><img src="assets/compasless-mark.png" width="37" height="37" alt=""><span>COMPASLESS</span></a>
+  <header class="masthead wrap" id="top">
+    <a class="brand" href="./"><img width="40" height="40" src="assets/compasless-mark.png" alt="">Compasless</a>
     <nav aria-label="Main">
-      <a href="#arati">Arati</a>
-      <a href="#journal">Field journal</a>
-      <a href="#source">Source</a>
-      <a href="#people">People</a>
+      <a href="#arati">Arati</a><a href="engineering/">Engineering</a><a href="#people">People</a>
     </nav>
-    <a class="mast-source out" href="https://github.com/Compasless">GitHub</a>
+    <a class="out github" href="https://github.com/Compasless">GitHub</a>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Find the problem.<br>Solve it, anyhow.</h1>
-        <p>We’re Compasless, an open-source robotics company in Dhaka. Our first robot swims on its own. We publish the code, the tests and the mistakes that got it there.</p>
-        <div class="hero-actions">
-          <a class="primary" href="#film"><span class="play-icon" aria-hidden="true"></span> Watch Arati swim</a>
-          <a class="inline" href="#source">View source <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-place"><span class="signal" aria-hidden="true"></span> Dhaka, Bangladesh <span class="place-bn" lang="bn">ঢাকা</span></div>
-      </div>
-      <figure class="hero-media">
-        <div class="hero-frame">
-          <img id="release-still" src="assets/arati-low-three.webp" width="1690" height="1291" alt="Low-angle CAD view of Arati’s glossy red frame, hull and thrusters." fetchpriority="high">
-          <video id="release-motion" muted playsinline preload="none" hidden aria-hidden="true" data-src="assets/release.mp4"></video>
-          <button id="release-toggle" class="motion-button" type="button" hidden>Play release clip</button>
-        </div>
-        <figcaption><span id="release-label">Arati · Low-angle assembly render</span><time id="release-date" datetime="2026-12-18" hidden>18 Dec 2026</time></figcaption>
-      </figure>
-    </section>
-
-    <section id="arati" class="wrap section" aria-labelledby="arati-title">
-      <div class="section-intro">
-        <h2 id="arati-title">Meet Arati <span class="bangla" lang="bn">আরতি</span></h2>
-        <div>
-          <p>Our first robot is an autonomous underwater vehicle. Its mission computer sends goals to a control board we can inspect and change. Seven thrusters carry out the board’s decisions.</p>
-          <a class="inline out" href="https://compasless.github.io/arati_ws/">Arati documentation</a>
-        </div>
-      </div>
-      <figure class="vehicle">
-        <div class="vehicle-stage">
-          <picture>
-            <img id="vehicle-image" src="assets/arati-iso.webp" width="2000" height="968" alt="CAD assembly of Arati in isometric view, showing the red frame, clear hull and thrusters." loading="lazy">
-          </picture>
-          <figcaption id="vehicle-caption">Arati assembly · isometric view</figcaption>
-        </div>
-        <div class="view-picker" role="group" aria-label="Assembly view" hidden>
-          <button type="button" data-view="iso" aria-pressed="true">Isometric</button>
-          <button type="button" data-view="bow" aria-pressed="false">Bow</button>
-          <button type="button" data-view="low-three" aria-pressed="false">Low angle</button>
-          <button type="button" data-view="plan" aria-pressed="false">Plan</button>
-          <button type="button" data-view="quarter-aft" aria-pressed="false">Aft quarter</button>
-        </div>
-      </figure>
-    </section>
-
-    <section id="film" class="section film-section" aria-labelledby="film-title">
-      <div class="wrap">
-        <div class="section-intro">
-          <h2 id="film-title">Once the hand<br>lets go.</h2>
-          <div>
-            <p>Arati completed this route on all five attempts that night. The 44-second film includes 31.9 seconds untethered. Its mission used depth, magnetic heading and time.</p>
-            <p class="note">SAUVC 2027 pre-qualification submission · filmed 18 December 2026</p>
+    <section class="showroom" id="arati" aria-labelledby="name">
+      <div class="wrap stage">
+        <div class="product">
+          <div class="eyebrow"><i></i> Open-source robotics</div>
+          <h1 id="name">Arati<span lang="bn">আরতি</span></h1>
+          <p>An autonomous underwater vehicle, built in Dhaka.</p>
+          <div class="actions">
+            <a class="launch" href="#run-film"><span class="play" aria-hidden="true"></span>Watch the run</a>
+            <a class="jump" href="#assembly">Take it apart <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-        <div class="film-deck">
-          <div class="screen">
-            <video id="mission-video" controls playsinline preload="none" width="960" height="538" poster="assets/dive.webp" aria-label="Arati’s untethered pool run, underwater camera">
+        <figure class="gallery">
+          <img src="assets/arati/hero.webp" id="car" width="1960" height="1400" fetchpriority="high" alt="The forward ports, lateral housings and central tube viewed from above.">
+        </figure>
+        <div class="console" hidden>
+          <div class="view-name mono" aria-live="polite"><b>01</b> <span>/ 05</span> <strong>Bow quarter</strong></div>
+          <div class="select" role="group" aria-label="Assembly view">
+            <button type="button" aria-label="Bow quarter" aria-pressed="true" data-slide="0" data-alt="The forward ports, lateral housings and central tube viewed from above."><img src="assets/arati/hero.webp" alt=""></button>
+          <button type="button" aria-label="Bow" aria-pressed="false" data-slide="1" data-alt="The front plate and two white side housings, seen head-on."><img src="assets/arati/face.webp" alt=""></button>
+          <button type="button" aria-label="Profile" aria-pressed="false" data-slide="2" data-alt="Arati’s side view with the skid below the central pressure tube."><img src="assets/arati/side.webp" alt=""></button>
+          <button type="button" aria-label="Plan" aria-pressed="false" data-slide="3" data-alt="The two vertical channels and two outboard propellers seen from overhead."><img src="assets/arati/plan.webp" alt=""></button>
+          <button type="button" aria-label="Stern quarter" aria-pressed="false" data-slide="4" data-alt="The aft propeller and its three-spoke guard."><img src="assets/arati/alt.webp" alt=""></button>
+          </div>
+          <div class="arrows">
+            <button aria-label="Previous view">←</button>
+            <button aria-label="Next view">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assembly" aria-labelledby="apart">
+      <div class="wrap">
+        <div class="eyebrow"><i></i> Vehicle design</div>
+        <div class="assembly-layout">
+          <div class="drawing">
+            <div id="model" role="region" aria-label="Arati assembly">
+              <img id="fallback" width="1490" height="847" loading="lazy" src="assets/arati/exploded.webp" alt="Arati separated into its fairings, thrusters, electronics, tube and skids.">
+            </div>
+            <div class="scale" hidden>
+              <label for="spread">Assembled</label><input type="range" id="spread" min="0" max="100" value="86" aria-label="Separate the parts"><label for="spread">Exploded</label>
+            </div>
+            <div class="tools" hidden>
+              <span class="hint">Drag to rotate</span>
+              <button id="left" aria-label="Rotate left">↶</button>
+              <button id="right" aria-label="Rotate right">↷</button>
+              <button id="minus" aria-label="Zoom out">−</button>
+              <button id="plus" aria-label="Zoom in">+</button>
+              <button id="reset">Reset</button>
+            </div>
+          </div>
+          <div class="parts">
+            <h2 id="apart">Inside Arati.</h2>
+            <p>Seven propellers surround a dry tube. Inside it, two computers split the job of swimming.</p>
+            <div id="layers">
+              <details open data-group="0">
+                <summary>Full assembly <small>89 solids</small></summary>
+                <p>Arati measures 702 mm from end to end, 410 mm across and 171 mm high in the design model.</p>
+              </details>
+              <details data-group="3">
+                <summary>Propulsion <small>7 thrusters</small></summary>
+                <p>One pushes forward. Two steer. Two manage depth. The outboard pair controls roll.</p>
+                <div class="axes" hidden>
+                  <div role="group" aria-label="Highlight thrusters by motion">
+                    <button aria-pressed="true" data-axis="all">All</button>
+                    <button aria-pressed="false" data-axis="surge">Surge</button>
+                    <button aria-pressed="false" data-axis="yaw">Sway / yaw</button>
+                    <button aria-pressed="false" data-axis="heave">Heave / pitch</button>
+                    <button aria-pressed="false" data-axis="roll">Roll</button>
+                  </div>
+                  <p aria-live="polite" id="axis-note">Pick a motion to locate its thrusters in red.</p>
+                </div>
+              </details>
+              <details data-group="4">
+                <summary>Pressure housing</summary>
+                <p>The tube keeps the electronics dry. Its end plates separate the trays inside from the flooded channels at the bow and stern.</p>
+              </details>
+              <details data-group="6">
+                <summary>Onboard control</summary>
+                <p>Kutum runs the mission in ROS 2. The SROT board runs Hengla, correcting attitude and depth at 500 Hz between commands.</p>
+              </details>
+            </div>
+            <a class="jump" href="https://compasless.github.io/arati_ws/">Vehicle manual ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap chapter" id="film" aria-labelledby="run">
+      <div class="eyebrow"><i></i> Pool test &nbsp; / &nbsp; 18 Dec 2026</div>
+      <div class="topic">
+        <h2 id="run">31.9 seconds<br>untethered.</h2>
+        <p>One rehearsal. Four takes. Arati finished the route five times using depth, heading and a clock. Here’s the run we sent to SAUVC for 2027 pre-qualification.</p>
+      </div>
+      <div class="reel" id="run-film">
+        <div class="cameras single">
+          <div class="camera-a" hidden>
+            <span class="mono">A &nbsp; Poolside</span>
+            <video id="deck" muted playsinline preload="none" width="536" height="712" poster="assets/deck.webp" aria-hidden="true" data-src="assets/deck.mp4"></video>
+          </div>
+          <div class="camera-b">
+            <span class="mono">B &nbsp; Underwater</span>
+            <video id="mission" controls playsinline preload="none" width="960" height="538" poster="assets/water.webp" aria-label="Film of Arati’s untethered pool run">
               <source src="assets/mission.mp4" type="video/mp4">
               <track kind="captions" src="assets/mission.vtt" srclang="en" label="English">
               <a href="assets/mission.mp4">Download the camera edit</a>
             </video>
-            <p class="film-error" role="status" hidden>Playback failed. <a href="https://compasless.github.io/arati_ws/sauvc-2027.html">Open the original film and field report.</a></p>
+            <button class="roll" aria-label="Play film" hidden><span class="play"></span></button>
           </div>
-          <div class="instrument">
-            <h3>Follow the run</h3>
-            <figure class="route">
-              <svg viewBox="0 0 300 101" aria-hidden="true">
+        </div>
+        <p class="film-error" role="status" hidden>This browser couldn’t play the camera edit. <a class="jump" href="https://compasless.github.io/arati_ws/sauvc-2027.html">Open the original pool report and film ↗</a></p>
+        <div class="seeker" aria-label="Film chapters">
+          <a href="assets/mission.mp4#t=4" data-time="4" data-text="A hand lets go. Arati dives with the tether already unplugged."><time>00:04</time>Release</a>
+          <a href="assets/mission.mp4#t=6" data-time="6" data-text="The board holds heading and depth for the seven-second outbound leg."><time>00:06</time>Forward</a>
+          <a href="assets/mission.mp4#t=12" data-time="12" data-text="A pair of clockwise quarter turns points Arati back down the pool."><time>00:12</time>Turn</a>
+          <a href="assets/mission.mp4#t=19" data-time="19" data-text="A timer on board sets the duration of the return leg."><time>00:19</time>Return</a>
+          <a href="assets/mission.mp4#t=27" data-time="27" data-text="Two more right turns, then a final hold at depth."><time>00:27</time>Hold</a>
+          <a href="assets/mission.mp4#t=35" data-time="35" data-text="A diver turns the magnetic switch on the hull, cutting power to the thrusters."><time>00:35</time>Cutoff</a>
+        </div>
+        <div class="phase">
+          <div id="counter" class="mono">00:00</div>
+          <p id="caption">Watch the underwater view or open the original film for both cameras.</p>
+          <div class="route" title="Command sequence, schematic" role="img" aria-label="Mission sequence shown schematically"><svg viewBox="5 15 282 76" aria-hidden="true">
                 <path class="route-base" d="M16 24L47 39H254C281 39 281 80 254 80H65C44 80 44 56 65 56H113"/>
                 <path data-phase="0" d="M16 24L47 39"/>
                 <path data-phase="1" d="M47 39H254"/>
@@ -109,107 +163,97 @@
                 <path data-phase="4" d="M65 80C44 80 44 56 65 56H113"/>
                 <circle data-phase="5" cx="113" cy="56" r="5"/>
                 <path class="route-arrow" d="M141 34L146 39L141 44M176 75L171 80L176 85"/>
-              </svg>
-              <figcaption>Mission sequence · schematic</figcaption>
-            </figure>
-            <ol class="chapters" aria-label="Film chapters">
-              <li data-time="4"><a href="assets/mission.mp4#t=4"><time datetime="PT4S">00:04</time><span>Release and dive</span></a><p>Hands off. Arati dives with the tether already removed.</p></li>
-              <li data-time="6"><a href="assets/mission.mp4#t=6"><time datetime="PT6S">00:06</time><span>Outbound leg</span></a><p>Seven seconds forward, with depth and heading held on the board.</p></li>
-              <li data-time="12"><a href="assets/mission.mp4#t=12"><time datetime="PT12S">00:12</time><span>Clockwise turn</span></a><p>Two 90° board-controlled turns bring the hull around.</p></li>
-              <li data-time="19"><a href="assets/mission.mp4#t=19"><time datetime="PT19S">00:19</time><span>Return leg</span></a><p>A timed forward command brings Arati back along the pool.</p></li>
-              <li data-time="27"><a href="assets/mission.mp4#t=27"><time datetime="PT27S">00:27</time><span>Turn and hold</span></a><p>The second half-turn leads into a final depth hold.</p></li>
-              <li data-time="35"><a href="assets/mission.mp4#t=35"><time datetime="PT35S">00:35</time><span>Physical cutoff</span></a><p>A diver operates the magnetic switch, cutting thruster power locally.</p></li>
-            </ol>
-            <p id="chapter-detail" hidden></p>
+              </svg></div>
+        </div>
+      </div>
+      <div class="links"><a class="jump" href="turns/">Inspect all 15 measured turns →</a><a class="jump" href="https://compasless.github.io/arati_ws/sauvc-2027.html">Pool report ↗</a><a class="jump" href="https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal">Original film ↗</a></div>
+    </section>
+
+    <section id="source" class="feature">
+      <div class="wrap">
+        <div class="copy">
+          <div class="eyebrow"><i></i> Engineering</div>
+          <h2>How does code<br>turn a propeller?</h2>
+          <p>Follow one line of Python down to the motor controller. Replay a depth log, inspect the fix and run a test without a submarine.</p>
+          <a class="launch" href="engineering/">Explore engineering <span aria-hidden="true">→</span></a>
+        </div>
+        <img src="assets/arati/drive.webp" loading="lazy" width="1100" height="957" alt="Close-up of the propulsion duct, aft guard and propeller.">
+      </div>
+    </section>
+    <section id="journal" class="wrap chapter">
+      <div class="eyebrow"><i></i> Field notes &nbsp; / &nbsp; December 2026</div>
+      <h2>Nine days from the bench.</h2>
+      <div class="notebook">
+        <div class="pages">
+          <details open>
+            <summary><time datetime="2026-12-09">09 Dec</time>The motor we didn’t ask for.</summary>
+            <div><p>We asked motor one to spin. Motor three joined in at 4,020 rpm. The attitude controller was working to level the vehicle on the bench. We moved the test into manual mode.</p>
+            <a class="jump out" href="https://github.com/Compasless/arati_ws/commit/2fcbb339cb330dd15ac84487a8a03de4e86bc16d">Bench test</a>
+            </div>
+          </details>
+          <details >
+            <summary><time datetime="2026-12-14">14 Dec</time>Into the pool, on ropes.</summary>
+            <div><p>We drove Arati by hand from the poolside with recovery ropes on the hull. Bondor sent commands. Kutum relayed them and kept the record.</p>
+            <a class="jump out" href="https://github.com/Compasless/arati_ws/commit/478b7b3606f3f10db1248dfbcf1fbef914f849c6">First water</a>
+            </div>
+          </details>
+          <details >
+            <summary><time datetime="2026-12-15">15 Dec</time>A little deeper every time.</summary>
+            <div><p>Five moves took the depth target from 20 to 39 cm. Each new command had picked up the depth where the last one ended. We taught the controller to remember the original target. That night Arati ran four missions with the tether unplugged.</p>
+            <a class="jump out" href="https://github.com/Compasless/arati_ws/commit/be3cde103503d168d386feccfe782dc2d2ef0bc3">First missions</a>
+            <a class="jump out" href="https://github.com/Compasless/srot-control-board/commit/94ebac7f15afa84c8c9e12a51cb90b5a74c07dc0">Firmware fix</a></div>
+          </details>
+          <details >
+            <summary><time datetime="2026-12-18">18 Dec</time>The third turn.</summary>
+            <div><p>We called for four right angles. The board recorded four headings, enough to measure three turns. Of those three, turn three came up shortest in every run.</p>
+            <a class="jump out" href="https://github.com/Compasless/arati_ws/commit/5b27a9caac6b3cb6a8bceaac8fe99b740801665a">Five runs</a>
+            <a class="jump" href="turns/">Compare turns →</a></div>
+          </details>
+        </div>
+        <div class="exhibits" aria-hidden="true">
+          <figure class="bench"><svg viewBox="0 0 320 190"><g stroke="currentColor" stroke-width="1.5"><path transform="rotate(-90 160 160)" d="M160 11v14"/><path transform="rotate(-87 160 160)" d="M160 11v6"/><path transform="rotate(-84 160 160)" d="M160 11v6"/><path transform="rotate(-81 160 160)" d="M160 11v6"/><path transform="rotate(-78 160 160)" d="M160 11v6"/><path transform="rotate(-75 160 160)" d="M160 11v14"/><path transform="rotate(-72 160 160)" d="M160 11v6"/><path transform="rotate(-69 160 160)" d="M160 11v6"/><path transform="rotate(-66 160 160)" d="M160 11v6"/><path transform="rotate(-63 160 160)" d="M160 11v6"/><path transform="rotate(-60 160 160)" d="M160 11v14"/><path transform="rotate(-57 160 160)" d="M160 11v6"/><path transform="rotate(-54 160 160)" d="M160 11v6"/><path transform="rotate(-51 160 160)" d="M160 11v6"/><path transform="rotate(-48 160 160)" d="M160 11v6"/><path transform="rotate(-45 160 160)" d="M160 11v14"/><path transform="rotate(-42 160 160)" d="M160 11v6"/><path transform="rotate(-39 160 160)" d="M160 11v6"/><path transform="rotate(-36 160 160)" d="M160 11v6"/><path transform="rotate(-33 160 160)" d="M160 11v6"/><path transform="rotate(-30 160 160)" d="M160 11v14"/><path transform="rotate(-27 160 160)" d="M160 11v6"/><path transform="rotate(-24 160 160)" d="M160 11v6"/><path transform="rotate(-21 160 160)" d="M160 11v6"/><path transform="rotate(-18 160 160)" d="M160 11v6"/><path transform="rotate(-15 160 160)" d="M160 11v14"/><path transform="rotate(-12 160 160)" d="M160 11v6"/><path transform="rotate(-9 160 160)" d="M160 11v6"/><path transform="rotate(-6 160 160)" d="M160 11v6"/><path transform="rotate(-3 160 160)" d="M160 11v6"/><path transform="rotate(0 160 160)" d="M160 11v14"/><path transform="rotate(3 160 160)" d="M160 11v6"/><path transform="rotate(6 160 160)" d="M160 11v6"/><path transform="rotate(9 160 160)" d="M160 11v6"/><path transform="rotate(12 160 160)" d="M160 11v6"/><path transform="rotate(15 160 160)" d="M160 11v14"/><path transform="rotate(18 160 160)" d="M160 11v6"/><path transform="rotate(21 160 160)" d="M160 11v6"/><path transform="rotate(24 160 160)" d="M160 11v6"/><path transform="rotate(27 160 160)" d="M160 11v6"/><path transform="rotate(30 160 160)" d="M160 11v14"/><path transform="rotate(33 160 160)" d="M160 11v6"/><path transform="rotate(36 160 160)" d="M160 11v6"/><path transform="rotate(39 160 160)" d="M160 11v6"/><path transform="rotate(42 160 160)" d="M160 11v6"/><path transform="rotate(45 160 160)" d="M160 11v14"/><path transform="rotate(48 160 160)" d="M160 11v6"/><path transform="rotate(51 160 160)" d="M160 11v6"/><path transform="rotate(54 160 160)" d="M160 11v6"/><path transform="rotate(57 160 160)" d="M160 11v6"/><path transform="rotate(60 160 160)" d="M160 11v14"/><path transform="rotate(63 160 160)" d="M160 11v6"/><path transform="rotate(66 160 160)" d="M160 11v6"/><path transform="rotate(69 160 160)" d="M160 11v6"/><path transform="rotate(72 160 160)" d="M160 11v6"/><path transform="rotate(75 160 160)" d="M160 11v14"/><path transform="rotate(78 160 160)" d="M160 11v6"/><path transform="rotate(81 160 160)" d="M160 11v6"/><path transform="rotate(84 160 160)" d="M160 11v6"/><path transform="rotate(87 160 160)" d="M160 11v6"/><path transform="rotate(90 160 160)" d="M160 11v14"/></g><path stroke="#ff4935" stroke-width="4" d="M18 160A142 142 0 0 1 232.3 37.8" fill="none"/><path d="M232.3 37.8l-2 19-13-8Z" fill="#ff4935"/><text x="160" y="139">4,020</text><text x="160" y="166">MOTOR 03   /   RPM</text><text x="18" y="180">0</text><text x="302" y="180">6k</text></svg></figure>
+          <figure hidden><img loading="lazy" src="assets/arati/roll.webp" alt=""><figcaption>Outboard thruster &nbsp; / &nbsp; Design detail</figcaption></figure>
+          <figure hidden class="depth"><div style="--d:20%">20 cm</div><div style="--d:39%">39 cm</div><figcaption>Depth target &nbsp; / &nbsp; Before the fix</figcaption></figure>
+          <figure hidden class="comparison"><img loading="lazy" src="assets/water.webp" alt=""><figcaption>18 December &nbsp; / &nbsp; Underwater camera</figcaption></figure>
+        </div>
+      </div>
+    </section>
+    <section id="people" class="chapter">
+      <div class="wrap">
+        <div class="eyebrow"><i></i> Compasless &nbsp; / &nbsp; Dhaka, Bangladesh</div>
+        <div class="topic">
+          <h2>Both of us.</h2>
+          <p>In September 2026 we left BRACU Duburi on principle. We still wanted to build robots together. So we started Compasless.</p>
+        </div>
+        <div class="founders">
+        <article><div class="portrait fahim"><img src="assets/fahim.webp" loading="lazy" decoding="async" alt="Portrait of Muhammad Fahim Faisal"></div><h3>Muhammad Fahim Faisal</h3><p>Fahim has worked on thrust-vector control for rockets and vision for underwater robots. He wrote the mission language Arati runs on Kutum.</p><a class="jump out" href="https://fh1m.me/">Fahim’s work</a><a class="jump out" href="https://fh1m.me/notes/compasless-photon-to-thrust/">From photon to thrust</a></article>
+        <article><div class="portrait rakibul"><img src="assets/rakibul.webp" loading="lazy" decoding="async" alt="Portrait of Rakibul Islam"></div><h3>Rakibul Islam</h3><p>Rakibul has built maze solvers and the electronics for an autonomous rover. He leads Arati’s hardware, the SROT board and Hengla firmware. He spotted Arati dipping a little deeper with each move.</p><a class="jump out" href="https://rakibulislam1.github.io/portfolio/">Rakibul’s work</a><a class="jump out" href="https://github.com/Compasless/srot-control-board">SROT and Hengla</a></article>
+      </div>
+
+        <div class="belief">
+          <div>
+            <h3>Why we build in the open.</h3>
+            <p>Two people with a bench should be able to change how a submarine swims. That’s why we publish the mission code, the board firmware and the mistakes we found in the pool. We want the next two people to start where we got to.</p>
+            <a class="jump out" href="https://github.com/Compasless">Build with us on GitHub</a>
+          </div>
+          <div>
+            <h3>Why we named her Arati.</h3>
+            <p>In Satyajit Ray’s <i>Mahanagar</i>, Arati gives up her job to stand by a colleague. On the stairs she hopes one of them will find work. Her husband says both. We named the vehicle for her, and for what we owe each other when someone speaks up.</p>
+            <a class="jump out" href="https://compasless.github.io/arati_ws/why-arati.html">Read Fahim’s essay</a>
           </div>
         </div>
-        <div class="film-links">
-          <a class="inline" href="turns/">Explore 15 measured turns <span aria-hidden="true">→</span></a>
-          <a class="inline out" href="https://github.com/Compasless/arati_ws/releases/tag/sauvc-2027-prequal">Original submission</a>
-          <a class="inline out" href="https://compasless.github.io/arati_ws/sauvc-2027.html">Pool report</a>
-        </div>
-        <p class="boundary">In the pool, Arati held depth and heading, swam timed legs and turned under its own control. A diver cut thruster power with a physical switch. Visual navigation, bottom tracking and horizontal position hold still need water tests.</p>
       </div>
     </section>
-
-    <section id="journal" class="wrap section" aria-labelledby="journal-title">
-      <div class="section-intro">
-        <h2 id="journal-title">Field journal</h2>
-        <p>From the first armed bench run to the night Arati swam untethered for the camera. Each step links to the record behind it.</p>
-      </div>
-      <ol class="journal">
-        <li><time datetime="2026-12-09">09 Dec 2026</time><h3>First armed bench</h3><p>Testing motor 1 in STABILIZE also spun motor 3 at 4,020 RPM through the attitude loop. The fix restricted motor tests to MANUAL so the crew could identify one output at a time.</p><a class="inline out" href="https://github.com/Compasless/arati_ws/commit/2fcbb339cb330dd15ac84487a8a03de4e86bc16d">Bench record</a></li>
-        <li><time datetime="2026-12-14">14 Dec 2026</time><h3>First water, by hand</h3><p>Bondor drove the hull with recovery ropes in the pool. Kutum relayed and recorded the session.</p><a class="inline out" href="https://github.com/Compasless/arati_ws/commit/478b7b3606f3f10db1248dfbcf1fbef914f849c6">First-water record</a></li>
-        <li><time datetime="2026-12-15">15 Dec 2026</time><h3>First untethered missions</h3><p>Arati ran its own missions. A tethered test that night had exposed a depth target creeping from 20 to 39 cm. Hengla learned to retain the target and integral effort across <code>DEPTH_HOLD → AUTO</code>.</p><div><a class="inline out" href="https://github.com/Compasless/arati_ws/commit/be3cde103503d168d386feccfe782dc2d2ef0bc3">Mission record</a><br><a class="inline out" href="https://github.com/Compasless/srot-control-board/commit/94ebac7f15afa84c8c9e12a51cb90b5a74c07dc0">Mode-transition fix</a></div></li>
-        <li><time datetime="2026-12-18">18 Dec 2026</time><h3>Five runs of one route</h3><p>One rehearsal and four filmed takes completed the route. This run appears in the team’s SAUVC 2027 pre-qualification submission.</p><a class="inline out" href="https://github.com/Compasless/arati_ws/commit/5b27a9caac6b3cb6a8bceaac8fe99b740801665a">Submission record</a></li>
-      </ol>
-      <div class="repair">
-        <div>
-          <h3>A quiet hull. A noisy reading.</h3>
-          <p>Arati reached its target depth and kept waiting for the dive to finish. Differencing pressure readings over 100 ms amplified noise into apparent motion. Hengla switched the arrival check to a vertical-rate estimate that combines pressure with acceleration. A regression checks that a still hull can arrive while a moving or off-target hull keeps waiting.</p>
-          <a class="inline out" href="https://github.com/Compasless/srot-control-board/pull/217">Read the arrival fix</a>
-          <a class="inline out" href="https://fh1m.me/notes/arati-depth-control/">Depth-control notes</a>
-        </div>
-        <figure class="comparison">
-          <h4>Heave command power in the 1–3 Hz band</h4>
-          <div class="bar-row"><span>Before tuning</span><strong>59%</strong><span class="bar-track"><span style="--share:59%"></span></span></div>
-          <div class="bar-row"><span>After tuning</span><strong>6%</strong><span class="bar-track"><span style="--share:6%"></span></span></div>
-          <figcaption>A separate 18 December test traced visible wobble to the heave command. Gain and slew changes reduced the oscillation in the command signal.</figcaption>
-          <a class="inline out" href="https://github.com/Compasless/arati_ws/commit/408392a0e3a5f7c3fc84eebee5aae09551e623f2">Pool scorecard</a>
-        </figure>
-      </div>
-    </section>
-
-    <section id="source" class="section source-section" aria-labelledby="source-title">
-      <div class="wrap">
-        <div class="section-intro">
-          <h2 id="source-title">Build from<br>the source.</h2>
-          <div><p>Start with the ROS 2 workspace or pick the board, firmware or tool you want to work on. Check the build instructions and any license terms in the repository you use.</p>
-          <a class="inline out" href="https://github.com/orgs/Compasless/repositories">Browse Compasless on GitHub</a></div>
-        </div>
-        <div class="handoff">
-          <div><h3>From intent to thrust</h3><p>Follow one forward command across the software and the board.</p></div>
-          <ol class="command-path">
-            <li><details open><summary><span>Kutum / ROS 2</span><code>MOVE_FORWARD</code></summary><p>Arati’s mission runner asks for a timed forward move. The manager sends a goal over the onboard MAVLink link.</p><a class="inline out" href="https://github.com/Compasless/arati_ws/blob/main/src/arati_control/test/test_srot_protocol_drift.py">Protocol agreement test</a></details></li>
-            <li><details><summary><span>SROT / Hengla</span><code>FWD</code></summary><p>Hengla reads the same operation number as <code>FWD</code>. Its 500 Hz loop holds depth and heading while it carries out the move.</p><a class="inline out" href="https://github.com/Compasless/srot-control-board/blob/main/HIGH_LEVEL_COMPUTE_INTEGRATION.md">Integration guide</a></details></li>
-            <li><details><summary><span>ESCs / Hull</span><strong>Seven thrusters</strong></summary><p>The mixer divides the demands across the installed thrusters. The RP2350 sends signals to the ESCs and reads back RPM. The separate magnetic cutoff can remove thruster power directly.</p><a class="inline out" href="https://fh1m.me/notes/srot-power-and-hull/">Power and cutoff notes</a></details></li>
-          </ol>
-        </div>
-        <ul class="repositories">
-          <li><div><h3>Arati workspace</h3><code>arati_ws</code></div><p>ROS 2 missions, perception and integration on Kutum.</p><div><a class="inline out" href="https://github.com/Compasless/arati_ws">Source<span class="sr"> for Arati workspace</span></a><a class="inline out" href="https://github.com/Compasless/arati_ws#run-it">Run it</a></div></li>
-          <li><div><h3>SROT control board</h3><code>srot-control-board</code></div><p>Hengla flight control and the RP2350 thruster interface.</p><div><a class="inline out" href="https://github.com/Compasless/srot-control-board">Source<span class="sr"> for SROT control board</span></a><a class="inline out" href="https://github.com/Compasless/srot-control-board/blob/main/HIGH_LEVEL_COMPUTE_INTEGRATION.md">Integrate</a></div></li>
-          <li><div><h3>SROT power subsystem</h3><code>srot_power_subsystem</code></div><p>Local magnetic cutoff and calibrated battery telemetry.</p><div><a class="inline out" href="https://github.com/Compasless/srot_power_subsystem">Source<span class="sr"> for SROT power subsystem</span></a><a class="inline out" href="https://github.com/Compasless/srot_power_subsystem#start-here">Build it</a></div></li>
-          <li><div><h3>Bondor ground station</h3><code>srot-ground-station</code></div><p>Desktop setup, piloting and telemetry with a LoRa bridge.</p><div><a class="inline out" href="https://github.com/Compasless/srot-ground-station">Source<span class="sr"> for Bondor ground station</span></a><a class="inline out" href="https://github.com/Compasless/srot-ground-station/tree/main/bondor">Run Bondor</a></div></li>
-          <li><div><h3>SROT ESC firmware</h3><code>srot-esc-firmware</code></div><p>Reversible thruster firmware. Full hardware qualification is pending.</p><div><a class="inline out" href="https://github.com/Compasless/srot-esc-firmware">Source<span class="sr"> for SROT ESC firmware</span></a><a class="inline out" href="https://github.com/Compasless/srot-esc-firmware/blob/main/docs/BUILD.md">Build it</a></div></li>
-          <li><div><h3>SROT ESC flasher</h3><code>srot-esc-flasher</code></div><p>ESP32 bench programmer for up to four compatible ESC channels.</p><div><a class="inline out" href="https://github.com/Compasless/srot-esc-flasher">Source<span class="sr"> for SROT ESC flasher</span></a><a class="inline out" href="https://github.com/Compasless/srot-esc-flasher/blob/main/docs/ESC_FLASHING.md">Flashing guide</a></div></li>
-          <li><div><h3>SROT ESC configurator</h3><code>srot-esc-configurator</code></div><p>Browser workbench for reading, flashing and configuring compatible ESCs.</p><div><a class="inline out" href="https://github.com/Compasless/srot-esc-configurator">Source<span class="sr"> for SROT ESC configurator</span></a><a class="inline out" href="https://compasless.github.io/srot-esc-configurator/">Open configurator</a></div></li>
-        </ul>
-        <p class="boundary">If you try a build or find a problem, tell us what you ran and what you observed. <a class="inline out" href="https://github.com/Compasless/arati_ws/issues">Open an Arati issue</a> or send a pull request to the repository you changed.</p>
-      </div>
-    </section>
-
-    <section id="people" class="wrap section people" aria-labelledby="people-title">
-      <div class="section-intro">
-        <h2 id="people-title">Both of us.</h2>
-        <p>We left BRACU Duburi on principle in September 2026. We still loved the work. So we started Compasless in Dhaka and gave ourselves a question to answer together. Could we build a robot, let go of it and explain every decision it made on the way back?</p>
-      </div>
-      <div class="founders">
-        <article><div class="portrait fahim"><img src="assets/fahim.webp" loading="lazy" decoding="async" alt="Portrait of Muhammad Fahim Faisal"></div><h3>Muhammad Fahim Faisal</h3><p>Fahim has worked on thrust-vector control for rockets and vision for underwater robots. He wrote the mission language Arati runs on Kutum. When a dive went on long after the hull had settled, he followed the command into the firmware to find out why.</p><a class="inline out" href="https://fh1m.me/">Fahim’s work</a><a class="inline out" href="https://fh1m.me/notes/compasless-photon-to-thrust/">From photon to thrust</a></article>
-        <article><div class="portrait rakibul"><img src="assets/rakibul.webp" loading="lazy" decoding="async" alt="Portrait of Rakibul Islam"></div><h3>Rakibul Islam</h3><p>Rakibul has built maze solvers and the electronics for an autonomous rover. He leads Arati’s hardware, the SROT board and Hengla firmware. It was Rakibul who spotted the hull dipping a little each time Arati was asked to move.</p><a class="inline out" href="https://rakibulislam1.github.io/portfolio/">Rakibul’s work</a><a class="inline out" href="https://github.com/Compasless/srot-control-board">SROT and Hengla</a></article>
-      </div>
-      <div class="story">
-        <div><h3>Why Arati?</h3><p>In Satyajit Ray’s <i>Mahanagar</i>, Arati resigns when her boss refuses to apologise to Edith, a colleague she knows has been wronged. On the stairs, her husband stands beside her. She hopes one of them will find work. He says both. Fahim named the vehicle after her. Now that we get to decide how this place works, we ask ourselves the same question. When someone here speaks up, will we stand beside them?</p><a class="inline out" href="https://compasless.github.io/arati_ws/why-arati.html">Read Fahim’s full essay</a></div>
-        <blockquote><p lang="bn">কী হবে, জানতাম না।<br>পাশে কে থাকবে, জানতাম।</p><p>I didn’t know what would happen. I knew who would be beside me.</p><footer>— Muhammad Fahim Faisal</footer></blockquote>
-      </div>
-    </section>
+    <figure class="quote wrap">
+      <blockquote lang="bn">কী হবে, জানতাম না।<br>পাশে কে থাকবে, জানতাম।</blockquote>
+      <p>I didn’t know what would happen. I knew who would be beside me.</p>
+      <figcaption>Muhammad Fahim Faisal</figcaption>
+    </figure>
   </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <a class="brand" href="#top"><img src="assets/compasless-mark.png" width="37" height="37" alt=""><span>COMPASLESS</span></a>
-      <p>Open-source robotics from Dhaka, Bangladesh.</p>
-      <a class="inline out" href="https://github.com/Compasless">GitHub</a>
-      <a class="inline" href="#top">Back to top <span aria-hidden="true">↑</span></a>
-    </div>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img width="40" height="40" src="assets/compasless-mark.png" alt="">Compasless</a>
+    <nav aria-label="Footer"><a href="#journal">Field notes</a><a href="engineering/">Engineering</a><a href="turns/">Turns</a></nav>
+    <a class="out github" href="https://github.com/Compasless">GitHub</a>
   </footer>
 </body>
 </html>
