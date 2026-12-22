@@ -26,9 +26,9 @@ $('.console').onkeydown = e => {
   slides[current].focus({preventScroll:true});
 };
 let start;
-$('.gallery').onpointerdown = e => { start = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
+$('.gallery').onpointerdown = e => { if(!e.isPrimary)return; start = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); };
 $('.gallery').onpointerup = e => {
-  if (Math.abs(e.clientX - start) > 42) view(current + Math.sign(start - e.clientX));
+  if (e.isPrimary && Math.abs(e.clientX - start) > 42) view(current + Math.sign(start - e.clientX));
 };
 
 function single(root, onChange) {
@@ -84,7 +84,7 @@ function update() {
     links.forEach((a,i) => i===n ? a.setAttribute('aria-current','step') : a.removeAttribute('aria-current'));
     paths.forEach((p,i) => p.classList.toggle('active',i===n));
     $('#caption').textContent = n<0 ? 'Follow the same run from the deck and below the surface.' : links[n].dataset.text;
-    $('.camera-a').dataset.phase=$('#caption').textContent;
+    $('#phone-caption').textContent=$('#caption').textContent;
     last=n;
   }
   if (!film.seeking) sync();
@@ -100,7 +100,7 @@ function follow() {
 $('#caption').textContent='Follow the same run from the deck and below the surface.';
 $('.camera-a').hidden=false;
 $('.cameras').classList.remove('single');
-$('.camera-a').dataset.phase=$('#caption').textContent;
+$('#phone-caption').textContent=$('#caption').textContent;
 const oneCamera = () => {
   $('.camera-a').hidden = true;
   $('.cameras').classList.add('single');
