@@ -108,13 +108,15 @@ releaseToggle.hidden = false;
 releaseToggle.addEventListener("click", async () => {
   if (!release.paused) {
     release.pause();
+    if (!release.hidden) releaseToggle.textContent = "Resume release clip";
     return;
   }
   if (!release.getAttribute("src")) release.src = release.dataset.src;
 
   try {
     await release.play();
-  } catch {
+  } catch (error) {
+    if (error.name === "AbortError") return;
     resetRelease();
     releaseToggle.textContent = "Release clip unavailable";
     releaseToggle.disabled = true;
@@ -122,6 +124,7 @@ releaseToggle.addEventListener("click", async () => {
 });
 
 release.addEventListener("playing", () => {
+  if (release.paused) return;
   release.hidden = false;
   releaseStill.hidden = true;
   releaseLabel.textContent = "Arati · Poolside camera";
@@ -129,7 +132,9 @@ release.addEventListener("playing", () => {
   releaseToggle.textContent = "Pause release clip";
 });
 release.addEventListener("pause", () => {
-  if (!release.ended) releaseToggle.textContent = "Resume release clip";
+  if (!release.hidden && release.paused && !release.ended) {
+    releaseToggle.textContent = "Resume release clip";
+  }
 });
 release.addEventListener("ended", resetRelease);
 release.addEventListener("error", resetRelease);
