@@ -44,17 +44,24 @@
   function load() {
     const id = ++run; labels = []; const tag = document.createElement('script'); tag.src = set.dir + 'labels.js'; tag.onload = () => { if (id === run) { labels = window.ARATI_LABELS; drawn = null; wake(); } }; document.head.append(tag);
     const mine = set, n = mine.count, small = low = new Array(n), sharp = imgs = new Array(n), askedLow = new Set(), askedSharp = new Set(), name = i => String(i + 1).padStart(4, '0') + '.webp', t0 = performance.now();
-    let busy = 0, got = 0;
+    let busy = 0, got = 0; const going = new Set();   // small pictures still on their way
     const at = () => Math.round(target() * (n - 1));
     const near = (asked, reach, step) => { const c = Math.round(at() / step) * step; for (let d = 0; d <= reach; d += step) for (const i of [c + d, c - d]) if (i >= 0 && i < n && !asked.has(i)) { asked.add(i); return i; } return -1; };
     const get = (list, asked, i, url) => {
-      busy++; const im = new Image(); im.src = url;
-      im.decode().then(() => { if (id !== run) return; list[i] = im; if (list === small && ++got === 12) quick = !net.saveData && performance.now() - t0 < 900; drawn = null; wake(); }, () => {}).then(() => { busy--; if (id === run) more(); });
+      busy++; const im = new Image(), job = { im, i }; if (list === small) going.add(job); im.src = url;
+      im.decode().then(() => { if (id !== run) return; list[i] = im; if (list === small && ++got === 12) quick = !net.saveData && performance.now() - t0 < 900; drawn = null; wake(); }, () => { if (job.cut) asked.delete(i); }).then(() => { going.delete(job); busy--; if (id === run) more(); });
     };
     more = () => {
       while (busy < 6) {
         let i;
-        const c = at(); if (rest && !sharp[c] && !askedSharp.has(c) && got) { askedSharp.add(c); get(sharp, askedSharp, c, mine.dir + name(c)); continue; }
+        const c = at();
+        // the reader has stopped: the sharp picture goes first and gets the line to itself
+        const alone = !quick && got > 26;   // enough small ones to scroll with: the rest can wait
+        if (rest && !sharp[c] && got && !askedSharp.has(c)) {
+          askedSharp.add(c); if (alone) for (const j of going) { j.cut = 1; j.im.src = ''; }
+          get(sharp, askedSharp, c, mine.dir + name(c)); continue;
+        }
+        if (rest && alone && !sharp[c]) return;
         // a thin small set, then sharp frames close by, then the rest of both
         if ((i = near(askedLow, n, 16)) < 0 && (i = near(askedLow, n, 4)) < 0) {
           if (got > 11 && (i = near(askedSharp, quick ? 40 : 6, 1)) >= 0) { get(sharp, askedSharp, i, mine.dir + name(i)); continue; }
