@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thrusters that could not decide. Compasless</title>
+<meta name="description" content="Four motors changed direction three or four times a second, to do nothing.">
+<meta property="og:title" content="Thrusters that could not decide. Compasless"><meta property="og:description" content="Four motors changed direction three or four times a second, to do nothing."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0d0f11">
+<link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/CompaslessWide.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="../../assets/fonts/CompaslessText.woff2" crossorigin><link rel="icon" href="../../assets/mark.png?v=0400e2e1"><link rel="stylesheet" href="../../assets/site.css?v=ef99e214">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a class="logo" href="../../index.html"><img src="../../assets/mark.png?v=0400e2e1" width="32" height="32" alt="">Compasless</a><nav aria-label="Main"><a href="../../work/index.html">Work</a><a href="../../arati/index.html">Arati</a><a href="../../blog/index.html" aria-current=page>Blog</a><a href="../../company/index.html">Company</a><a href="https://github.com/Compasless/arati_ws/issues/new">Contact</a></nav><details class="menu"><summary>Menu</summary><ul><li><a href="../../work/index.html">Work</a></li><li><a href="../../arati/index.html">Arati</a></li><li><a href="../../blog/index.html" aria-current=page>Blog</a></li><li><a href="../../company/index.html">Company</a></li><li><a href="https://github.com/Compasless/arati_ws/issues/new">Contact</a></li></ul></details></div></header>
+<main id="main">
+<article class="post"><header class="wrap"><h1>Thrusters that could not decide</h1><p>Four motors changed direction three or four times a second, to do nothing.</p><time>19 December 2026</time></header><figure class="lead"><img src="../../assets/drive.webp?v=e8e485f2" alt="A thruster with its propeller turning, rendered"></figure><div class="body"><p>Holding still takes very little push. A thruster near zero is asked for a little up, then a little down, then up again. Most of that is noise.</p><p>Our motors have a smallest speed they can turn at. So every tiny request became a real kick, one way and then the other. From the poolside the robot looked nervous.</p><h2>The fix</h2><p>A thruster now has to mean it. When the request changes direction, it stops first, and it reverses only once the request passes 4%.</p><p>In a hold, reversals went from three or four a second to none.</p><h2>What nearly went wrong</h2><p>The first build of this fix left almost no fast memory free. The board restarted over and over, and we had to put the old version back. We moved some code out of that memory and it ran.</p><p class="src"><a class="lnk" href="https://github.com/Compasless/srot-control-board/pull/216">srot-control-board #216</a></p></div></article><section class="wrap next"><p>Next</p><a href="../../blog/it-thought-it-was-at-the-surface/index.html"><h2>It thought it was at the surface</h2></a></section>
+</main>
+<footer><div class="wrap"><a class="logo" href="../../index.html"><img src="../../assets/mark.png?v=0400e2e1" width="32" height="32" alt="">Compasless</a><a href="../../work/index.html">Work</a><a href="../../arati/index.html">Arati</a><a href="../../blog/index.html">Blog</a><a href="../../company/index.html">Company</a><a href="https://github.com/Compasless/arati_ws/issues/new">Contact</a><a href="https://github.com/Compasless/">GitHub</a></div></footer>
+<script src="../../assets/site.js?v=97f563ef" defer></script>
+</body>
+</html>

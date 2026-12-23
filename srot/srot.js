@@ -14,43 +14,47 @@
   const says = [...track.querySelectorAll('.say')], fade = () => { const v = innerHeight; for (const s of says) { const r = s.getBoundingClientRect(); if (r.bottom < -v || r.top > v * 2) continue; const a = Math.min(1, (.5 - r.top / v) / .45), z = s.classList.contains('end') ? 1 : (r.bottom / v - .62) / .36, k = Math.max(0, Math.min(1, a, z)); s.firstElementChild.style.setProperty('--in', (k * k * (3 - 2 * k)).toFixed(3)); } };
   let set, imgs, run = 0, now = 0, drawn = null, ticking = false;
 
-  // Two sizes of every frame. The small set (about 15 KB each) comes first, so scrolling works on a weak connection.
-  // The sharp frame is fetched where the reader stops, and all around the reader when the connection is quick.
-  const net = navigator.connection || {};
-  let low = [], quick = false, rest = 0, more = () => {};
+  // One set of frames, all of them sharp: what you see while scrolling is what you see when you stop.
+  // Files are fetched thin first (every 16th, every 4th), then all of them, always from where the reader is.
+  // Only the pictures around the reader are kept unpacked, and they are unpacked away from the page, so scrolling stays smooth.
+  const net = navigator.connection || {}; let kind = window.FRAMES || 'avif', more = () => {}, heading = 1;
   function load() {
     const id = ++run; labels = []; const tag = document.createElement('script'); tag.src = set.dir + 'labels.js'; tag.onload = () => { if (id === run) { labels = window.ARATI_LABELS; drawn = null; wake(); } }; document.head.append(tag);
-    const mine = set, n = mine.count, small = low = new Array(n), sharp = imgs = new Array(n), askedLow = new Set(), askedSharp = new Set(), name = i => String(i + 1).padStart(4, '0') + '.webp', t0 = performance.now();
-    let busy = 0, got = 0; const going = new Set();   // small pictures still on their way
-    const at = () => Math.round(target() * (n - 1));
-    const near = (asked, reach, step) => { const c = Math.round(at() / step) * step; for (let d = 0; d <= reach; d += step) for (const i of [c + d, c - d]) if (i >= 0 && i < n && !asked.has(i)) { asked.add(i); return i; } return -1; };
-    const get = (list, asked, i, url) => {
-      busy++; const im = new Image(), job = { im, i }; if (list === small) going.add(job); im.src = url;
-      im.decode().then(() => { if (id !== run) return; list[i] = im; if (list === small && ++got === 12) quick = !net.saveData && performance.now() - t0 < 900; drawn = null; wake(); }, () => { if (job.cut) asked.delete(i); }).then(() => { going.delete(job); busy--; if (id === run) more(); });
+    if (imgs) for (const b of imgs) if (b) b.close();
+    const mine = set, n = mine.count, bits = imgs = new Array(n), files = new Array(n), asked = new Set(), opening = new Set(), dead = new Set(), KEEP = innerWidth < 800 ? 18 : 26, t0 = performance.now();
+    let busy = 0, got = 0, wide = net.saveData ? 40 : 70;
+    const at = () => Math.round(target() * (n - 1)), here = () => Math.round(now * (n - 1)), url = i => mine.dir + kind + '/' + String(i + 1).padStart(4, '0') + '.' + kind;
+    const near = (reach, step) => { const c = Math.round(at() / step) * step; for (let d = 0; d <= reach; d += step) for (const i of [c + d * heading, c - d * heading]) if (i >= 0 && i < n && !asked.has(i)) return i; return -1; };
+    const other = () => { if (kind === 'webp') return; kind = 'webp'; if (id === run) load(); };   // a browser without AVIF
+    const unpack = () => {
+      const c = here(), gap = at() - c; if (gap) heading = Math.sign(gap);
+      const step = Math.max(1, Math.round(Math.abs(gap) / 14)), from = c + Math.round(gap * .4), list = [];
+      if (!bits[at()]) list.push(at());
+      for (let d = 0; d < 11; d++) { list.push(from + d * step * heading); if (d < 6) list.push(from - d * heading); }
+      if (!bits.some(Boolean)) for (let d = 0; d < n; d++) list.push(c + d, c - d);   // nothing on show yet: take whatever has arrived
+      else if (!files[at()]) { for (let d = 1; d < 40; d++) if (files[at() - d] || files[at() + d]) { list.push(files[at() - d] ? at() - d : at() + d); break; } }
+      for (const i of list) {
+        if (opening.size > 3) return; if (!files[i] || bits[i] || opening.has(i) || dead.has(i)) continue;
+        opening.add(i);
+        createImageBitmap(files[i]).then(b => {
+          opening.delete(i); if (id !== run) return b.close(); bits[i] = b;
+          const held = []; bits.forEach((x, k) => x && held.push(k)); if (held.length > KEEP) { const c = here(); held.sort((a, b) => Math.abs(b - c) - Math.abs(a - c)); for (const k of held.slice(0, held.length - KEEP)) if (bits[k] !== drawn) { bits[k].close(); bits[k] = undefined; } }
+          wake(); unpack();
+        }, () => { opening.delete(i); dead.add(i); if (!bits.some(Boolean)) other(); });
+      }
     };
     more = () => {
+      if (id !== run) return; unpack();
       while (busy < 6) {
-        let i;
-        const c = at();
-        // the reader has stopped: the sharp picture goes first and gets the line to itself
-        const alone = !quick && got > 26;   // enough small ones to scroll with: the rest can wait
-        if (rest && !sharp[c] && got && !askedSharp.has(c)) {
-          askedSharp.add(c); if (alone) for (const j of going) { j.cut = 1; j.im.src = ''; }
-          get(sharp, askedSharp, c, mine.dir + name(c)); continue;
-        }
-        if (rest && alone && !sharp[c]) return;
-        // a thin small set, then sharp frames close by, then the rest of both
-        if ((i = near(askedLow, n, 16)) < 0 && (i = near(askedLow, n, 4)) < 0) {
-          if (got > 11 && (i = near(askedSharp, quick ? 40 : 6, 1)) >= 0) { get(sharp, askedSharp, i, mine.dir + name(i)); continue; }
-          if ((i = near(askedLow, quick ? n : 60, 1)) < 0) return;
-        }
-        get(small, askedLow, i, mine.dir + 'low/' + name(i));
+        let i; if ((i = near(n, 16)) < 0 && (i = near(n, 4)) < 0 && (i = near(wide, 1)) < 0) return;
+        asked.add(i); busy++;
+        fetch(url(i)).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { files[i] = b; if (++got === 12 && performance.now() - t0 < 1200 && !net.saveData) wide = n; }, () => {}).then(() => { busy--; more(); });
       }
     };
     more();
   }
-  const nearest = i => { for (let d = 0; d < set.count; d++) for (const k of [i - d, i + d]) { if (imgs[k]) return [imgs[k], k, 1]; if (low[k]) { for (const q of [k - 1, k + 1]) if (d < 1 && imgs[q]) return [imgs[q], q, 1]; return [low[k], k, 0]; } } return null; };
-  let still = 0; const moved = () => { rest = 0; clearTimeout(still); still = setTimeout(() => { rest = 1; more(); }, 70); };
+  const nearest = i => { for (let d = 0; d < set.count; d++) for (const k of [i - d, i + d]) if (imgs[k]) return [imgs[k], k]; return null; };
+  const moved = () => {};
   const target = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
 
   // part labels. c is where the text goes: R and L are columns at the edges, T above, B below, M beside the part
@@ -89,6 +93,7 @@
     const goal = target(), gap = goal - now, dt = last ? Math.min(120, t - last) : 16; last = t;
     now = Math.abs(gap) < .0004 ? goal : now + gap * (1 - Math.exp(-dt / 75));
     const hit = nearest(Math.round(now * (set.count - 1)));
+    more();
     if (hit && hit[0] !== drawn) {
       const [im, at] = hit, W = canvas.width, H = canvas.height, s = Math.max(W / set.w, H / set.h), w = set.w * s, h = set.h * s;
       ctx.clearRect(0, 0, W, H);

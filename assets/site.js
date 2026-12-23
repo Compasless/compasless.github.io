@@ -1,11 +1,12 @@
 // films play only while you can see them; anyone who prefers less motion gets the still picture
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, films = [...document.querySelectorAll('video[loop]')], button = document.querySelector('.film button');
+const tall = matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)').matches;   // phones get a cut of their own
 let off = calm;
 const seen = new IntersectionObserver(es => es.forEach(e => { e.target.near = e.isIntersecting; set(e.target); }), { rootMargin: '10%' });
 // a weak connection or a small screen gets the small film; with data saving on, only the still picture
 const net = navigator.connection || {}, weak = net.saveData || /2g/.test(net.effectiveType || ''), light = weak || net.effectiveType === '3g' || (net.downlink || 0) < 9 || innerWidth < 700;
 const fetchFilm = v => {
-  if (v.src) return; const big = v.dataset.src, small = v.dataset.small;
+  if (v.src) return; if (tall && v.dataset.tall) { v.src = v.dataset.tall; return; } const big = v.dataset.src, small = v.dataset.small;
   if (!small || !light) { v.src = big; return; }
   v.src = small; if (weak || innerWidth < 700) return;
   // big screen, slow line: play the small film at once, fetch the sharp one behind it, then change over without a jump
@@ -14,7 +15,7 @@ const fetchFilm = v => {
 let ready = document.readyState === 'complete'; addEventListener('load', () => { ready = true; films.forEach(set); });
 const set = v => { if (v.near && !off && ready && !(weak && !asked)) { fetchFilm(v); v.play().catch(() => {}); } else v.pause(); };
 let asked = false;
-const stills = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stills.unobserve(e.target); e.target.poster = e.target.dataset.poster; } }), { rootMargin: '900px' });
+const stills = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { stills.unobserve(e.target); e.target.poster = tall && e.target.dataset.tallposter || e.target.dataset.poster; } }), { rootMargin: '900px' });
 const later = () => document.querySelectorAll('video[data-poster]').forEach(v => stills.observe(v));   // after the first screen is complete
 document.readyState === 'complete' ? later() : addEventListener('load', later);
 const mark = document.querySelector('.mark'), first = () => films.find(v => v.closest('.hero'));
@@ -40,7 +41,7 @@ if (rv.length && !calm) {
 // the film of our three parts: the name on the left follows the film, and a click goes to its place
 const reel = document.querySelector('.reel');
 if (reel) {
-  const at = [0, 2.667, 7.25], rows = [...document.querySelectorAll('.parts li')], film = () => reel.querySelector('video');
+  const at = [0, 5.917, 10.083], rows = [...document.querySelectorAll('.parts li')], film = () => reel.querySelector('video');
   const show = () => { const v = film(), t = v.currentTime, n = at.findLastIndex(x => t >= x), end = at[n + 1] || v.duration || t + 1; rows.forEach((r, i) => { r.classList.toggle('on', i === n); r.style.setProperty('--k', i === n ? Math.min(1, (t - at[n]) / (end - at[n])).toFixed(3) : 0); }); };
   let run = 0; const tick = () => { show(); run = film().paused ? 0 : requestAnimationFrame(tick); };
   reel.addEventListener('play', () => { run = run || requestAnimationFrame(tick); }, true);
