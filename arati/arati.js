@@ -37,7 +37,7 @@
   const says = [...track.querySelectorAll('.say')], fade = () => { const v = innerHeight; for (const s of says) { const r = s.getBoundingClientRect(); if (r.bottom < -v || r.top > v * 2) continue; const a = Math.min(1, (.5 - r.top / v) / .45), z = s.classList.contains('end') ? 1 : (r.bottom / v - .62) / .36, k = Math.max(0, Math.min(1, a, z)); s.firstElementChild.style.setProperty('--in', (k * k * (3 - 2 * k)).toFixed(3)); } };
   let set, imgs, run = 0, now = 0, drawn = null, ticking = false;
 
-  // Two sizes of every frame. The small set (about 9 KB each) comes first, so scrolling works on a weak connection.
+  // Two sizes of every frame. The small set (about 15 KB each) comes first, so scrolling works on a weak connection.
   // The sharp frame is fetched where the reader stops, and all around the reader when the connection is quick.
   const net = navigator.connection || {};
   let low = [], quick = false, rest = 0, more = () => {};
@@ -55,17 +55,18 @@
       while (busy < 6) {
         let i;
         const c = at(); if (rest && !sharp[c] && !askedSharp.has(c) && got) { askedSharp.add(c); get(sharp, askedSharp, c, mine.dir + name(c)); continue; }
-        if ((i = near(askedLow, n, 16)) < 0 && (i = near(askedLow, n, 4)) < 0 && (i = near(askedLow, quick ? n : 60, 1)) < 0) {
-          if (!quick || (i = near(askedSharp, 24, 1)) < 0) return;
-          get(sharp, askedSharp, i, mine.dir + name(i)); continue;
+        // a thin small set, then sharp frames close by, then the rest of both
+        if ((i = near(askedLow, n, 16)) < 0 && (i = near(askedLow, n, 4)) < 0) {
+          if (got > 11 && (i = near(askedSharp, quick ? 40 : 6, 1)) >= 0) { get(sharp, askedSharp, i, mine.dir + name(i)); continue; }
+          if ((i = near(askedLow, quick ? n : 60, 1)) < 0) return;
         }
         get(small, askedLow, i, mine.dir + 'low/' + name(i));
       }
     };
     more();
   }
-  const nearest = i => { for (let d = 0; d < set.count; d++) for (const k of [i - d, i + d]) { if (imgs[k]) return [imgs[k], k, 1]; if (low[k]) return [low[k], k, 0]; } return null; };
-  let still = 0; const moved = () => { rest = 0; clearTimeout(still); still = setTimeout(() => { rest = 1; more(); }, 160); };
+  const nearest = i => { for (let d = 0; d < set.count; d++) for (const k of [i - d, i + d]) { if (imgs[k]) return [imgs[k], k, 1]; if (low[k]) { for (const q of [k - 1, k + 1]) if (d < 1 && imgs[q]) return [imgs[q], q, 1]; return [low[k], k, 0]; } } return null; };
+  let still = 0; const moved = () => { rest = 0; clearTimeout(still); still = setTimeout(() => { rest = 1; more(); }, 70); };
   const target = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
 
   // part labels. c is where the text goes: R and L are columns at the edges, T above, B below, M beside the part
@@ -98,19 +99,21 @@
     ctx.globalAlpha = 1;
   }
 
-  function tick() {
-    const goal = target(), gap = goal - now;
-    now = Math.abs(gap) < .0004 ? goal : now + gap * .18;           // a little weight, so a mouse wheel does not step
+  let last = 0;
+  function tick(t) {
+    // the follow speed is set in time, not in screen updates, so a slow computer keeps up too
+    const goal = target(), gap = goal - now, dt = last ? Math.min(120, t - last) : 16; last = t;
+    now = Math.abs(gap) < .0004 ? goal : now + gap * (1 - Math.exp(-dt / 75));
     const hit = nearest(Math.round(now * (set.count - 1)));
     if (hit && hit[0] !== drawn) {
-      const [im, at, sharp] = hit, W = canvas.width, H = canvas.height, s = Math.max(W / set.w, H / set.h), w = set.w * s, h = set.h * s;
+      const [im, at] = hit, W = canvas.width, H = canvas.height, s = Math.max(W / set.w, H / set.h), w = set.w * s, h = set.h * s;
       ctx.clearRect(0, 0, W, H);
-      // small frames are flat on black: "lighten" keeps the page's own background behind them
-      if (!sharp) { ctx.fillStyle = '#0d0f11'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighten'; }
+      // frames are flat on black: "lighten" keeps the page's own background behind them
+      ctx.fillStyle = '#0d0f11'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighten';
       ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); ctx.globalCompositeOperation = 'source-over';
       tags(at, W, H, (W - w) / 2, (H - h) / 2, w, h); drawn = im;
     }
-    ticking = now !== goal; if (ticking) requestAnimationFrame(tick);
+    ticking = now !== goal; if (ticking) requestAnimationFrame(tick); else last = 0;
   }
   const wake = () => { if (!ticking) { ticking = true; requestAnimationFrame(tick); } };
   function fit() {

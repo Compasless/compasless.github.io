@@ -163,3 +163,4 @@ main .go button{padding:15px 26px 16px;border:0;background:var(--fg);color:var(-
 @media(max-width:900px),(max-aspect-ratio:4/5){.scrub .txt::before,.scrub .right .txt::before{top:auto;bottom:-14vh;left:50%;width:170vw;height:74vh;transform:translateX(-50%)}}
 /* SAUVC tasks, simulated */
 main .tasks{gap:clamp(20px,2.2vw,36px)}main .tasks li{border:0;padding:0}.tasks video{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#127f92;margin-bottom:20px}.tasks+.sim{margin-top:28px;color:var(--ink-3)}
+.say img{mix-blend-mode:lighten}

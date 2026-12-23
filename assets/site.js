@@ -3,8 +3,14 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, films = [..
 let off = calm;
 const seen = new IntersectionObserver(es => es.forEach(e => { e.target.near = e.isIntersecting; set(e.target); }), { rootMargin: '10%' });
 // a weak connection or a small screen gets the small film; with data saving on, only the still picture
-const net = navigator.connection || {}, weak = net.saveData || /2g/.test(net.effectiveType || ''), light = weak || net.effectiveType === '3g' || (net.downlink || 9) < 2 || innerWidth < 700;
-const fetchFilm = v => { if (v.src) return; v.src = light && v.dataset.small || v.dataset.src; if (!light && v.dataset.small) setTimeout(() => { if (v.readyState < 3) { v.src = v.dataset.small; set(v); } }, 5000); };
+const net = navigator.connection || {}, weak = net.saveData || /2g/.test(net.effectiveType || ''), light = weak || net.effectiveType === '3g' || (net.downlink || 0) < 9 || innerWidth < 700;
+const fetchFilm = v => {
+  if (v.src) return; const big = v.dataset.src, small = v.dataset.small;
+  if (!small || !light) { v.src = big; return; }
+  v.src = small; if (weak || innerWidth < 700) return;
+  // big screen, slow line: play the small film at once, fetch the sharp one behind it, then change over without a jump
+  v.addEventListener('playing', () => fetch(big).then(r => r.blob()).then(f => { const n = v.cloneNode(); n.removeAttribute('poster'); n.muted = true; n.src = URL.createObjectURL(f); n.addEventListener('loadeddata', () => { n.currentTime = v.currentTime; n.addEventListener('seeked', () => { n.play().catch(() => {}); n.near = v.near; v.replaceWith(n); films[films.indexOf(v)] = n; seen.unobserve(v); seen.observe(n); }, { once: true }); }, { once: true }); n.load(); }).catch(() => {}), { once: true });
+};
 let ready = document.readyState === 'complete'; addEventListener('load', () => { ready = true; films.forEach(set); });
 const set = v => { if (v.near && !off && ready && !(weak && !asked)) { fetchFilm(v); v.play().catch(() => {}); } else v.pause(); };
 let asked = false;
