@@ -157,3 +157,9 @@ main .go button{padding:15px 26px 16px;border:0;background:var(--fg);color:var(-
 .see{margin:0}.see img{display:block;width:100%;height:auto}
 @media(max-width:900px){.steps,.steps.four{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms a{grid-template-columns:minmax(0,1fr)}#v3d button{padding:10px 13px 11px;font-size:15px}.v3d-top{top:18px}}
 @media(max-width:560px){.steps,.steps.four{grid-template-columns:minmax(0,1fr)}}
+/* the shade behind the text: soft on every side and fading in and out in place, so no edge ever crosses the model */
+.scrub .txt{opacity:var(--in,1);will-change:opacity}
+.scrub .txt::before,.scrub .right .txt::before{inset:auto;top:50%;left:50%;width:calc(100% + 26vw);height:min(96vh,54rem);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgb(13 15 17/.86),rgb(13 15 17/.8) 38%,rgb(13 15 17/.42) 68%,rgb(13 15 17/.12) 88%,transparent)}
+@media(max-width:900px),(max-aspect-ratio:4/5){.scrub .txt::before,.scrub .right .txt::before{top:auto;bottom:-14vh;left:50%;width:170vw;height:74vh;transform:translateX(-50%)}}
+/* SAUVC tasks, simulated */
+main .tasks{gap:clamp(20px,2.2vw,36px)}main .tasks li{border:0;padding:0}.tasks video{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;background:#127f92;margin-bottom:20px}.tasks+.sim{margin-top:28px;color:var(--ink-3)}

@@ -32,7 +32,9 @@
   root.classList.add('scrub');
 
   const portrait = matchMedia('(max-aspect-ratio: 4/5)');
-  let labels = [];
+  let labels = [], more = () => {};
+  // text and its shade fade in and out where they stand
+  const says = [...track.querySelectorAll('.say')], fade = () => { const v = innerHeight; for (const s of says) { const r = s.getBoundingClientRect(); if (r.bottom < -v || r.top > v * 2) continue; const a = Math.min(1, (.5 - r.top / v) / .45), z = s.classList.contains('end') ? 1 : (r.bottom / v - .62) / .36, k = Math.max(0, Math.min(1, a, z)); s.firstElementChild.style.setProperty('--in', (k * k * (3 - 2 * k)).toFixed(3)); } };
   let set, imgs, run = 0, now = 0, drawn = null, ticking = false;
 
   // 1st, last, then every 32nd, 16th ... frame: a fast scroll always has something close to show
@@ -44,16 +46,20 @@
   }
   function load() {
     const id = ++run; labels = []; const tag = document.createElement('script'); tag.src = set.dir + 'labels.js'; tag.onload = () => { if (id === run) { labels = window.ARATI_LABELS; drawn = null; wake(); } }; document.head.append(tag);
-    const mine = set, list = imgs = new Array(mine.count), queue = order(mine.count);
+    const mine = set, list = imgs = new Array(mine.count), queue = order(mine.count).filter(i => i % 8 === 0 || i === mine.count - 1), asked = new Set(queue); let idle = 0;
+    // a thin set for the whole film first, then only the frames near the reader
+    const want = () => { const c = Math.round(target() * (mine.count - 1)); for (let d = 0; d < 34; d++) for (const i of [c + d, c - d]) if (i >= 0 && i < mine.count && !asked.has(i)) { asked.add(i); return i; } return null; };
     const next = () => {
-      if (id !== run || !queue.length) return;
-      const i = queue.shift(), im = new Image();
+      if (id !== run) return;
+      const i = queue.length ? queue.shift() : want(); if (i === null) { idle++; return; }
+      const im = new Image();
       im.decoding = 'async';
       im.onload = () => { if (id === run) { list[i] = im; wake(); } next(); };
       im.onerror = next;
       im.src = mine.dir + String(i + 1).padStart(4, '0') + '.webp';
     };
     for (let k = 0; k < 6; k++) next();
+    more = () => { for (let k = idle; k > 0; k--) { idle--; next(); } };
   }
   const nearest = i => { for (let d = 0; d < set.count; d++) { if (imgs[i - d]) return imgs[i - d]; if (imgs[i + d]) return imgs[i + d]; } return null; };
   const target = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
@@ -105,7 +111,7 @@
     if (want !== set) { set = want; load(); }
     wake();
   }
-  addEventListener('scroll', wake, { passive: true }); addEventListener('resize', fit);
+  addEventListener('scroll', () => { wake(); fade(); more(); }, { passive: true }); fade(); addEventListener('resize', fit);
   if (document.fonts) document.fonts.ready.then(() => { drawn = null; wake(); });
   fit(); now = target(); wake();
 })();
