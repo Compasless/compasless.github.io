@@ -86,7 +86,7 @@
     }
     for (const s of [seen.R, seen.L]) { s.sort((a, b) => a.y - b.y); const gap = small ? lh * 1.7 : lh * 3; for (let j = 1; j < s.length; j++) s[j].ty = Math.max(s[j].ty, s[j - 1].ty + gap); const over = s.length ? s[s.length - 1].ty - H * (small ? .7 : .93) : 0; if (over > 0) for (const o of s) o.ty -= over; }
     ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
-    const tf = `600 ${fs}px "Host Grotesk", sans-serif`, sf = `400 ${fs * .84}px "Host Grotesk", sans-serif`; let col = 0;
+    const tf = `600 ${fs}px "Compasless Text", sans-serif`, sf = `400 ${fs * .84}px "Compasless Text", sans-serif`; let col = 0;
     for (const o of out) { ctx.font = tf; o.tw = ctx.measureText(o.l.t).width; if (!small) { ctx.font = sf; o.tw = Math.max(o.tw, ctx.measureText(o.l.u).width); } if (o.l.c === 'R') col = Math.max(col, o.tw); }
     for (const { l, x, y, ty, a, tw } of out) {
       let tx, by = ty, ex;

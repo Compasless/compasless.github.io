@@ -1,5 +1,5 @@
 /* Arati, in the look of the rest of the site. The film rules come from scroll_site */
-:root{--field:var(--bg);--raised:#17191c;--ink-2:#c3c7ca;--ink-3:#a3a8ac;--rule:var(--line);--rule-lit:#4a5056;--signal:var(--red);--signal-text:#ff5b4d;--water:#f2f3f3;--key-face:var(--fg);--scrim:rgb(13 15 17/.84);--display:var(--sans);--prose:var(--sans);--data:var(--sans);--gutter:var(--g);--wrap:calc(var(--w) + var(--g)*2);--gap:clamp(24px,4vw,72px);--r:0px}
+:root{--field:var(--bg);--raised:#17191c;--ink-2:#c3c7ca;--ink-3:#a3a8ac;--rule:var(--line);--rule-lit:#4a5056;--signal:var(--red);--signal-text:#ff5b4d;--water:#f2f3f3;--key-face:var(--fg);--scrim:rgb(13 15 17/.84);--display:var(--wide);--prose:var(--sans);--data:var(--sans);--gutter:var(--g);--wrap:calc(var(--w) + var(--g)*2);--gap:clamp(24px,4vw,72px);--r:0px}
 main{color:var(--fg)}main :is(dl,ol,ul){margin:0;padding:0;list-style:none}main dd{margin:0}
 @font-face{font-family:"Arati Bengali";src:url("../assets/fonts/noto-bengali-arati.woff2") format("woff2");font-weight:100 900;unicode-range:U+0964-0965,U+0980-09FF,U+200C-200D,U+25CC}
 .hold{display:none}
@@ -136,10 +136,10 @@ th{color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .sec,.say,.txt{--ink:#f2f3f3}main{--ink:#f2f3f3}
-main h1,main h2,main h3{font-weight:400;letter-spacing:-.04em}main .sec h2{font-size:clamp(38px,5vw,92px);line-height:1}main .sec{padding-top:clamp(110px,13vw,220px)}
-main .txt h1{font-size:clamp(48px,6.2vw,112px);line-height:1}main .txt h2{font-size:clamp(34px,4.2vw,72px)}main .txt p{font-size:clamp(17px,1.3vw,22px);line-height:1.42;color:var(--ink-2)}
+main h1,main h2,main h3{font-family:var(--wide);font-weight:450;letter-spacing:-.035em}main .sec h2{font-size:clamp(30px,4vw,76px);line-height:1.05}main .sec{padding-top:clamp(110px,13vw,220px)}
+main .txt h1{font-size:clamp(38px,4.9vw,90px);line-height:1.04}main .txt h2{font-size:clamp(28px,3.3vw,58px)}main .txt p{font-size:clamp(17px,1.3vw,22px);line-height:1.42;color:var(--ink-2)}
 main .go a{padding:15px 26px 16px;background:var(--fg);color:var(--bg);font:500 1em/1.3 var(--sans);box-shadow:none}main .go a:hover{background:var(--red);color:var(--fg);text-decoration:none}
-main .nums dd,main .nums i,main .chain b,main .tasks b,main .wire b,main .marks button{font-weight:400}main .nums dd{font-size:clamp(46px,6.4vw,112px)}main .nums i{color:var(--ink-2)}
+main .nums dd,main .nums i,main .chain b,main .tasks b,main .wire b,main .marks button{font-weight:400}main .nums dd{font-family:var(--wide);font-size:clamp(38px,5vw,90px)}main .chain b{font-family:var(--wide)}main .nums i{color:var(--ink-2)}
 main .bn{font-family:"Arati Bengali",sans-serif;font-weight:500;color:var(--fg)}main .name{padding-bottom:0}
 main .chain li:last-child{border-color:var(--rule-lit)}.end.sp h2{max-width:12em}
 main .draw figcaption{max-width:none;margin:14px auto 0;color:var(--fg)}
@@ -152,8 +152,8 @@ main .go button{padding:15px 26px 16px;border:0;background:var(--fg);color:var(-
 #v3d button{pointer-events:auto;min-height:44px;padding:10px 18px 11px;border:0;background:#0d0f11;color:var(--fg);font:400 16px/1.3 var(--sans);cursor:pointer}#v3d button:hover{background:#3a4045}#v3d button[aria-pressed=true]{background:var(--fg);color:var(--bg)}#v3d button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .v3d-bar{position:absolute;left:var(--g);right:var(--g);bottom:max(26px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}.v3d-bar div{display:flex;flex-wrap:wrap;gap:4px}#v3d:not(.ready) .v3d-bar{visibility:hidden}
 /* details from the Arati website */
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(34px,4vw,64px) clamp(24px,4vw,72px)}.steps li{border-top:1px solid var(--rule-lit);padding-top:18px}.steps b{display:block;font-weight:400;font-size:clamp(24px,2vw,34px);letter-spacing:-.03em;margin-bottom:10px}.steps span{color:var(--ink-2)}.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-.rooms li{border-top:1px solid var(--rule-lit)}.rooms li:last-child{border-bottom:1px solid var(--rule-lit)}.rooms a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 40px;align-items:baseline;padding:22px 0 24px;text-decoration:none}.rooms b{font-weight:400;font-size:clamp(30px,3.4vw,60px);line-height:1.05;letter-spacing:-.04em}.rooms span{color:var(--ink-2)}.rooms a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}.rooms+.go{margin-top:40px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(34px,4vw,64px) clamp(24px,4vw,72px)}.steps li{border-top:1px solid var(--rule-lit);padding-top:18px}.steps b{display:block;font-family:var(--wide);font-weight:450;font-size:clamp(20px,1.6vw,28px);letter-spacing:-.03em;margin-bottom:10px}.steps span{color:var(--ink-2)}.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rooms li{border-top:1px solid var(--rule-lit)}.rooms li:last-child{border-bottom:1px solid var(--rule-lit)}.rooms a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 40px;align-items:baseline;padding:22px 0 24px;text-decoration:none}.rooms b{font-family:var(--wide);font-weight:450;font-size:clamp(25px,2.7vw,48px);line-height:1.05;letter-spacing:-.04em}.rooms span{color:var(--ink-2)}.rooms a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}.rooms+.go{margin-top:40px}
 .see{margin:0}.see img{display:block;width:100%;height:auto}
 @media(max-width:900px){.steps,.steps.four{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms a{grid-template-columns:minmax(0,1fr)}#v3d button{padding:10px 13px 11px;font-size:15px}.v3d-top{top:18px}}
 @media(max-width:560px){.steps,.steps.four{grid-template-columns:minmax(0,1fr)}}
