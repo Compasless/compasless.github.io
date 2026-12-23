@@ -109,3 +109,12 @@
   if (document.fonts) document.fonts.ready.then(() => { drawn = null; wake(); });
   fit(); now = target(); wake();
 })();
+
+// ---- the 3D model: nothing is downloaded until somebody asks for it ----
+(() => {
+  const box = document.getElementById('v3d'), note = box.querySelector('.v3d-note');
+  document.querySelector('[data-v3d]').addEventListener('click', async () => { box.showModal(); document.documentElement.style.overflow = 'hidden'; try { (await import('./viewer.js')).open().catch(fail); } catch (e) { fail(e); } });
+  const fail = e => { console.warn(e); note.textContent = 'The 3D model could not load in this browser.'; };
+  box.querySelector('[data-close]').addEventListener('click', () => box.close());
+  box.addEventListener('close', () => { document.documentElement.style.overflow = ''; });
+})();

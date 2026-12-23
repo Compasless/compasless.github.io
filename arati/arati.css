@@ -144,3 +144,16 @@ main .bn{font-family:"Arati Bengali",sans-serif;font-weight:500;color:var(--fg)}
 main .chain li:last-child{border-color:var(--rule-lit)}.end.sp h2{max-width:12em}
 main .draw figcaption{max-width:none;margin:14px auto 0;color:var(--fg)}
 main .txt h1{white-space:nowrap}
+/* the 3D model, full screen */
+main .go button{padding:15px 26px 16px;border:0;background:var(--fg);color:var(--bg);font:500 1em/1.3 var(--sans);cursor:pointer}main .go button:hover{background:var(--red);color:var(--fg)}.say .go{pointer-events:auto}
+#v3d{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#24282b;color:var(--fg);overflow:hidden}#v3d::backdrop{background:#0d0f11}
+.v3d-stage{position:absolute;inset:0}.v3d-stage canvas{display:block;touch-action:none;cursor:grab;outline-offset:-4px}.v3d-stage canvas:active{cursor:grabbing}#v3d:not(.ready) canvas{opacity:0}
+.v3d-top{position:absolute;left:var(--g);right:var(--g);top:26px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;pointer-events:none}.v3d-top h2{font-size:clamp(28px,3vw,52px);line-height:1}.v3d-note{margin-top:10px;color:#c9cdd0;font-size:16px}
+#v3d button{pointer-events:auto;min-height:44px;padding:10px 18px 11px;border:0;background:#0d0f11;color:var(--fg);font:400 16px/1.3 var(--sans);cursor:pointer}#v3d button:hover{background:#3a4045}#v3d button[aria-pressed=true]{background:var(--fg);color:var(--bg)}#v3d button:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.v3d-bar{position:absolute;left:var(--g);right:var(--g);bottom:max(26px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}.v3d-bar div{display:flex;flex-wrap:wrap;gap:4px}#v3d:not(.ready) .v3d-bar{visibility:hidden}
+/* details from the Arati website */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(34px,4vw,64px) clamp(24px,4vw,72px)}.steps li{border-top:1px solid var(--rule-lit);padding-top:18px}.steps b{display:block;font-weight:400;font-size:clamp(24px,2vw,34px);letter-spacing:-.03em;margin-bottom:10px}.steps span{color:var(--ink-2)}.steps.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rooms li{border-top:1px solid var(--rule-lit)}.rooms li:last-child{border-bottom:1px solid var(--rule-lit)}.rooms a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 40px;align-items:baseline;padding:22px 0 24px;text-decoration:none}.rooms b{font-weight:400;font-size:clamp(30px,3.4vw,60px);line-height:1.05;letter-spacing:-.04em}.rooms span{color:var(--ink-2)}.rooms a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}.rooms+.go{margin-top:40px}
+.see{margin:0}.see img{display:block;width:100%;height:auto}
+@media(max-width:900px){.steps,.steps.four{grid-template-columns:repeat(2,minmax(0,1fr))}.rooms a{grid-template-columns:minmax(0,1fr)}#v3d button{padding:10px 13px 11px;font-size:15px}.v3d-top{top:18px}}
+@media(max-width:560px){.steps,.steps.four{grid-template-columns:minmax(0,1fr)}}
