@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://compasless.github.io/</loc></url>
-  <url><loc>https://compasless.github.io/turns/</loc></url>
+  <url><loc>https://compasless.github.io/work/</loc></url>
+  <url><loc>https://compasless.github.io/arati/</loc></url>
+  <url><loc>https://compasless.github.io/company/</loc></url>
   <url><loc>https://compasless.github.io/engineering/</loc></url>
+  <url><loc>https://compasless.github.io/turns/</loc></url>
 </urlset>
