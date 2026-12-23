@@ -32,36 +32,40 @@
   root.classList.add('scrub');
 
   const portrait = matchMedia('(max-aspect-ratio: 4/5)');
-  let labels = [], more = () => {};
+  let labels = [];
   // text and its shade fade in and out where they stand
   const says = [...track.querySelectorAll('.say')], fade = () => { const v = innerHeight; for (const s of says) { const r = s.getBoundingClientRect(); if (r.bottom < -v || r.top > v * 2) continue; const a = Math.min(1, (.5 - r.top / v) / .45), z = s.classList.contains('end') ? 1 : (r.bottom / v - .62) / .36, k = Math.max(0, Math.min(1, a, z)); s.firstElementChild.style.setProperty('--in', (k * k * (3 - 2 * k)).toFixed(3)); } };
   let set, imgs, run = 0, now = 0, drawn = null, ticking = false;
 
-  // 1st, last, then every 32nd, 16th ... frame: a fast scroll always has something close to show
-  function order(n) {
-    const seen = new Set(), out = [], add = i => { if (!seen.has(i)) { seen.add(i); out.push(i); } };
-    add(0); add(n - 1);
-    for (let s = 32; s >= 1; s /= 2) for (let i = 0; i < n; i += s) add(i);
-    return out;
-  }
+  // Two sizes of every frame. The small set (about 9 KB each) comes first, so scrolling works on a weak connection.
+  // The sharp frame is fetched where the reader stops, and all around the reader when the connection is quick.
+  const net = navigator.connection || {};
+  let low = [], quick = false, rest = 0, more = () => {};
   function load() {
     const id = ++run; labels = []; const tag = document.createElement('script'); tag.src = set.dir + 'labels.js'; tag.onload = () => { if (id === run) { labels = window.ARATI_LABELS; drawn = null; wake(); } }; document.head.append(tag);
-    const mine = set, list = imgs = new Array(mine.count), queue = order(mine.count).filter(i => i % 8 === 0 || i === mine.count - 1), asked = new Set(queue); let idle = 0;
-    // a thin set for the whole film first, then only the frames near the reader
-    const want = () => { const c = Math.round(target() * (mine.count - 1)); for (let d = 0; d < 34; d++) for (const i of [c + d, c - d]) if (i >= 0 && i < mine.count && !asked.has(i)) { asked.add(i); return i; } return null; };
-    const next = () => {
-      if (id !== run) return;
-      const i = queue.length ? queue.shift() : want(); if (i === null) { idle++; return; }
-      const im = new Image();
-      im.decoding = 'async';
-      im.onload = () => { if (id === run) { list[i] = im; wake(); } next(); };
-      im.onerror = next;
-      im.src = mine.dir + String(i + 1).padStart(4, '0') + '.webp';
+    const mine = set, n = mine.count, small = low = new Array(n), sharp = imgs = new Array(n), askedLow = new Set(), askedSharp = new Set(), name = i => String(i + 1).padStart(4, '0') + '.webp', t0 = performance.now();
+    let busy = 0, got = 0;
+    const at = () => Math.round(target() * (n - 1));
+    const near = (asked, reach, step) => { const c = Math.round(at() / step) * step; for (let d = 0; d <= reach; d += step) for (const i of [c + d, c - d]) if (i >= 0 && i < n && !asked.has(i)) { asked.add(i); return i; } return -1; };
+    const get = (list, asked, i, url) => {
+      busy++; const im = new Image(); im.src = url;
+      im.decode().then(() => { if (id !== run) return; list[i] = im; if (list === small && ++got === 12) quick = !net.saveData && performance.now() - t0 < 900; drawn = null; wake(); }, () => {}).then(() => { busy--; if (id === run) more(); });
     };
-    for (let k = 0; k < 6; k++) next();
-    more = () => { for (let k = idle; k > 0; k--) { idle--; next(); } };
+    more = () => {
+      while (busy < 6) {
+        let i;
+        const c = at(); if (rest && !sharp[c] && !askedSharp.has(c) && got) { askedSharp.add(c); get(sharp, askedSharp, c, mine.dir + name(c)); continue; }
+        if ((i = near(askedLow, n, 16)) < 0 && (i = near(askedLow, n, 4)) < 0 && (i = near(askedLow, quick ? n : 60, 1)) < 0) {
+          if (!quick || (i = near(askedSharp, 24, 1)) < 0) return;
+          get(sharp, askedSharp, i, mine.dir + name(i)); continue;
+        }
+        get(small, askedLow, i, mine.dir + 'low/' + name(i));
+      }
+    };
+    more();
   }
-  const nearest = i => { for (let d = 0; d < set.count; d++) { if (imgs[i - d]) return imgs[i - d]; if (imgs[i + d]) return imgs[i + d]; } return null; };
+  const nearest = i => { for (let d = 0; d < set.count; d++) for (const k of [i - d, i + d]) { if (imgs[k]) return [imgs[k], k, 1]; if (low[k]) return [low[k], k, 0]; } return null; };
+  let still = 0; const moved = () => { rest = 0; clearTimeout(still); still = setTimeout(() => { rest = 1; more(); }, 160); };
   const target = () => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); };
 
   // part labels. c is where the text goes: R and L are columns at the edges, T above, B below, M beside the part
@@ -97,10 +101,14 @@
   function tick() {
     const goal = target(), gap = goal - now;
     now = Math.abs(gap) < .0004 ? goal : now + gap * .18;           // a little weight, so a mouse wheel does not step
-    const im = nearest(Math.round(now * (set.count - 1))), at = im ? imgs.indexOf(im) : 0;
-    if (im && im !== drawn) {
-      const W = canvas.width, H = canvas.height, s = Math.max(W / set.w, H / set.h), w = set.w * s, h = set.h * s;
-      ctx.clearRect(0, 0, W, H); ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); tags(at, W, H, (W - w) / 2, (H - h) / 2, w, h); drawn = im;
+    const hit = nearest(Math.round(now * (set.count - 1)));
+    if (hit && hit[0] !== drawn) {
+      const [im, at, sharp] = hit, W = canvas.width, H = canvas.height, s = Math.max(W / set.w, H / set.h), w = set.w * s, h = set.h * s;
+      ctx.clearRect(0, 0, W, H);
+      // small frames are flat on black: "lighten" keeps the page's own background behind them
+      if (!sharp) { ctx.fillStyle = '#0d0f11'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighten'; }
+      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); ctx.globalCompositeOperation = 'source-over';
+      tags(at, W, H, (W - w) / 2, (H - h) / 2, w, h); drawn = im;
     }
     ticking = now !== goal; if (ticking) requestAnimationFrame(tick);
   }
@@ -111,7 +119,7 @@
     if (want !== set) { set = want; load(); }
     wake();
   }
-  addEventListener('scroll', () => { wake(); fade(); more(); }, { passive: true }); fade(); addEventListener('resize', fit);
+  addEventListener('scroll', () => { wake(); fade(); moved(); more(); }, { passive: true }); fade(); moved(); addEventListener('resize', fit);
   if (document.fonts) document.fonts.ready.then(() => { drawn = null; wake(); });
   fit(); now = target(); wake();
 })();
