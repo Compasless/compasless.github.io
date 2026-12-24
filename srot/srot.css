@@ -166,5 +166,6 @@ main .tasks{gap:clamp(20px,2.2vw,36px)}main .tasks li{border:0;padding:0}.tasks 
 .say img{mix-blend-mode:lighten}
 
 /* SROT page */
+@media(min-width:801px){.scrub .end .txt{padding-bottom:4.5vh}main .end .txt h2{white-space:nowrap;margin-bottom:8px;font-size:clamp(26px,2.9vw,52px)}}/* below the board, not on it */
 .sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,5vw,96px);max-width:1180px;margin:0 auto clamp(48px,6vw,96px)}.sides img{display:block;width:100%;height:auto}
 .see video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.see figcaption{max-width:46rem;margin-top:18px}
