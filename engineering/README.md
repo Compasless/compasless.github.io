@@ -11,6 +11,6 @@ The static Engineering page lives at `/engineering/`. Serve the parent repositor
 
 ## Verification
 
-- Ran the pinned [ground-station source](https://github.com/Compasless/srot-ground-station/tree/3aa02a5cdce8d9c57d36e361ecd564997852eece) through `python3 tests/bridge/run.py` with Python and `g++`. All 14 cases passed.
+- Ran the pinned [ground-station source](https://github.com/Compasless/srot-ground-station/tree/09b2b06a0b93455fbd0d5ec12528c7fa0ed515d8) through `python3 tests/bridge/run.py` with Python and `g++`. All 14 cases passed.
 - Checked each plotted row and all scrubber readings against the upstream CSV. Reviewed the before/after values, threshold and field vocabulary against the upstream commits.
 - Reviewed Chromium prints at 1440, 1280, 768, 390 and 320 CSS pixels. The document and viewport widths matched at every size. Exercised keyboard stage selection, keyboard and touch sample selection, heave comparison, copy and selection fallback, reduced motion and the static evidence with JavaScript disabled. Confirmed the site links against public destinations or the pinned raw sources where GitHub throttled the rendered page.
