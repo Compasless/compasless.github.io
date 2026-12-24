@@ -1,7 +1,7 @@
 (() => {
   const SETS = {
-    desktop: { dir: 'frames/desktop/', count: 144, fine: 1, w: 1920, h: 1080 },
-    mobile:  { dir: 'frames/mobile/',  count: 72, fine: 1, w: 900,  h: 1600 },
+    desktop: { dir: 'frames/desktop/', count: 144, fine: 2, w: 1920, h: 1080 },
+    mobile:  { dir: 'frames/mobile/',  count: 72, fine: 4, w: 900,  h: 1600 },
   };
   const root = document.documentElement, track = document.querySelector('[data-track]');
   const canvas = track.querySelector('canvas'), ctx = canvas.getContext('2d');
