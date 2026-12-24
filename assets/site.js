@@ -47,3 +47,14 @@ if (reel) {
   reel.addEventListener('play', () => { run = run || requestAnimationFrame(tick); }, true);
   rows.forEach((r, i) => r.firstElementChild.addEventListener('click', () => { const v = film(), go = () => { v.currentTime = at[i] + .05; show(); }; asked = true; if (!v.src) { fetchFilm(v); v.load(); } v.readyState ? go() : v.addEventListener('loadedmetadata', go, { once: true }); if (!off) v.play().catch(() => {}); }));
 }
+
+// the numbers under the slogan count up once
+document.querySelectorAll('[data-n]').forEach((b, i) => {
+  if (calm) return; const s = b.dataset.n, end = parseFloat(s.replace(/,/g, '')), dec = (s.split('.')[1] || '').replace(/\D/g, '').length, tail = s.replace(/[\d.,]+/, ''), show = v => { b.textContent = v.toLocaleString('en', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + tail; };
+  b.setAttribute('aria-label', s); b.style.minWidth = b.offsetWidth + 'px'; show(0); let t0 = 0; const go = t => { t0 = t0 || t; const x = Math.min(1, Math.max(0, (t - t0 - 250 - i * 160) / 1700)); show(end * (1 - (1 - x) ** 4)); if (x < 1) requestAnimationFrame(go); else show(end); }; requestAnimationFrame(go);
+});
+
+// the robot you can pull at: 6 MB, so it comes only when you get near it, and on a slow line only when you ask
+const ring = document.querySelector('.fight');
+if (ring) { let asked3 = 0; const say3 = ring.querySelector('.say'), b3 = ring.querySelector('.go3'), get = () => { if (asked3++) return; b3.hidden = true; say3.textContent = 'Loading the robot'; import(new URL('assets/fight.js', document.baseURI)).then(m => m.ready).catch(e => { console.warn(e); say3.textContent = 'This browser cannot show the 3D robot.'; }); };
+  b3.addEventListener('click', get); if (light) say3.textContent = 'A 3D model, about 6 MB.'; else { b3.hidden = true; new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); get(); } }, { rootMargin: '700px' }).observe(ring); } }
