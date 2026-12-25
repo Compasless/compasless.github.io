@@ -6,34 +6,6 @@ const rnd = () => Math.random() * 2 - 1, cap = (x, a, b) => Math.max(a, Math.min
 let seed = 1; const hash = i => { const x = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };
 const see = (el, run) => { let on = 0, last = 0; const f = t => { if (!on) return; const d = Math.min(.05, (t - last) / 1000); last = t; run(d, t / 1000); requestAnimationFrame(f); }; new IntersectionObserver(([e]) => { const w = on; on = e.isIntersecting; if (on && !w) { last = performance.now(); requestAnimationFrame(f); } }, { rootMargin: '60px' }).observe(el); };
 
-// ---- the traces: each fault as one line. fix goes 0 (broken) to 1 (fixed)
-const T = {
-  shake: (x, t, f) => { const a = 1 - f, b = Math.max(0, Math.sin(x * 5 - t * .7) + .35); return a * b * .62 * Math.sin(x * 58 - t * 10.7) + .04 * Math.sin(x * 9 - t); },
-  radio: (x, t, f) => { const p = ((x * 9 - t * .9) % 1 + 1) % 1, q = Math.floor(x * 9 - t * .9), alive = x < .42 || hash(q) < f * 2.2 - 1.1; return alive && p < .5 ? -.55 : .12; },
-  noise: (x, t, f) => (hash(Math.floor(x * 150 - t * 14)) * .75) * (1 - f) + .03 * Math.sin(x * 12 - t),
-  flick: (x, t, f) => { const s = Math.sin(x * 40 - t * 5) + .6 * Math.sin(x * 23 - t * 3.1); return (1 - f) * (s > 0 ? -.5 : .5); },
-  sink: (x, t, f) => { const u = x * 1.25; const up = .6 - 1.15 * cap(u / .5, 0, 1); return u < .5 ? up : -.55 + (1 - f) * 1.25 * cap((u - .55) / .6, 0, 1) + .02 * Math.sin(x * 30 - t * 2); },
-  sun: (x, t, f) => (1 - f) * (.5 * Math.sin(x * 14 - t * 1.6 + 2 * Math.sin(x * 5 - t * .8)) - .1) + .03 * hash(Math.floor(x * 190)),
-  lens: (x, t, f) => 0,
-  learn: (x, t, f) => { const k = cap((x - .3) * 1, 0, 1), c = f ? 1 - f + f * .12 : 1; return x < .3 ? -.45 : -.45 + .9 * (1 - Math.exp(-k / (.05 + .5 * (1 - f)))); }
-};
-document.querySelectorAll('canvas[data-trace]').forEach(c => {
-  const k = c.dataset.trace, big = c.hasAttribute('data-big'), g = c.getContext('2d'), a = c.closest('a'); let fix = 0, to = 0, held = 0;
-  if (a) { for (const e of ['pointerenter', 'focus']) a.addEventListener(e, () => { to = 1; }); for (const e of ['pointerleave', 'blur']) a.addEventListener(e, () => { to = 0; }); }
-  const touch = matchMedia('(hover: none)').matches;
-  const draw = t => {
-    const d = fit(c), W = c.width, H = c.height, m = H / 2; g.clearRect(0, 0, W, H); g.lineJoin = 'round';
-    if (k === 'learn') { g.strokeStyle = '#4a5157'; g.lineWidth = d * 1.5; g.setLineDash([5 * d, 5 * d]); g.beginPath(); g.moveTo(0, m - .45 * m); g.lineTo(W * .3, m - .45 * m); g.lineTo(W * .3, m + .45 * m); g.lineTo(W, m + .45 * m); g.stroke(); g.setLineDash([]); }
-    if (k === 'sink' || k === 'radio') { g.strokeStyle = '#3a4147'; g.lineWidth = d; g.beginPath(); const y = k === 'sink' ? m - .72 * m : m + .12 * m; g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    g.strokeStyle = fix > .5 ? INK : RED; g.lineWidth = (big ? 3 : 2.4) * d;
-    if (k === 'lens') { const w = .62 - .165 * (1 - fix) + .01 * Math.sin(t), y = Math.min(m * .9, W * .5 * w); g.beginPath(); g.moveTo(W * .96, m - y); g.lineTo(W * .06, m); g.lineTo(W * .96, m + y); g.stroke(); g.strokeStyle = '#4a5157'; g.lineWidth = 1.5 * d; g.setLineDash([5 * d, 5 * d]); g.beginPath(); const y2 = Math.min(m * .98, W * .5 * .62); g.moveTo(W * .96, m - y2); g.lineTo(W * .06, m); g.lineTo(W * .96, m + y2); g.stroke(); g.setLineDash([]); return; }
-    g.beginPath(); const n = Math.min(W / d, 900); let o = null;
-    for (let i = 0; i <= n; i++) { const x = i / n, y = m + T[k](x, t, fix) * m * .9; if ((k === 'flick' || k === 'radio') && o !== null && Math.abs(y - o) > 2) g.lineTo(x * W, o); g.lineTo(x * W, y); o = y; } g.stroke();
-  };
-  if (quiet) { draw(1); return; }
-  see(c, (dt, t) => { if (big || touch) { held += dt; to = held % 9 > 5.5 ? 1 : 0; } fix += (to - fix) * Math.min(1, dt * 5); draw(t); });
-});
-
 // ---- shared parts for the experiments
 const lab = (k, html, start) => document.querySelectorAll(`[data-lab="${k}"]`).forEach(b => { b.innerHTML = html; start(b, b.querySelector('canvas'), b.querySelector('canvas').getContext('2d'), s => b.querySelector(s)); });
 const slide = (n, a, b, s, v, id = 'a') => `<label><span>${n}</span><input data-${id} type="range" min="${a}" max="${b}" step="${s}" value="${v}"><output></output></label>`;
