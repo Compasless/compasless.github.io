@@ -71,4 +71,4 @@ const load = async () => {
   size(); box.classList.add('ready'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; vel.y = -.3; om.z = 5; om.x = 2;
 };
 export const ready = load().then(() => { new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(draw); } }, { rootMargin: '40px' }).observe(stage); });
-window.__fight = { u, rot, pos, broken, share, plan, step, om };
+window.__fight = { u, rot, pos, broken, share, plan, step, om, jets };

@@ -88,7 +88,7 @@ footer{background:var(--bg)}
 .burst{background:#c8201e}.burst>img,.burst>video,.pin.burst>img,.pin.burst>video{filter:none!important}.burst .btn{background:#0d0f11;color:#fff}.burst .btn:hover{background:#fff;color:#0d0f11}.burst .fact{color:#fff}.bleed.burst h2{max-width:4.6em}.bleed.burst p{max-width:19em}
 @media(max-width:800px){.burst>img{inset:7% auto auto -72%;width:172%;height:auto;max-width:none}}
 /* our own screens on their own ground: the ground is inside the film */
-.pin.day{background:#e9eaea;color:var(--ink)}.pin.day>video{filter:none!important;transform:none}.pin.soft>video,.pin.burst>video{transform:none}@media(min-width:801px){.burst>video,.pin.day>video{object-position:100% 50%!important}}.day .fact{color:#3f454a!important}.day .btn,.soft .btn{background:var(--ink);color:#fff}.day .btn:hover{background:var(--red)}.day .repos{color:var(--fg)}
+.pin.day{background:#e9eaea;color:var(--ink)}.pin.day>video{filter:none!important;transform:none}.pin.soft>video,.pin.burst>video{transform:none}@media(min-width:801px){.burst>video,.pin.day>video{object-position:100% 50%!important}}@media(min-width:801px){.pin.day .about p{max-width:min(23em,31vw)}}.day .fact{color:#3f454a!important}.day .btn,.soft .btn{background:var(--ink);color:#fff}.day .btn:hover{background:var(--red)}.day .repos{color:var(--fg)}
 /* hold the depth yourself */
 .deep{background:#063a52;color:#fff}.deep h2+p{margin-top:22px;max-width:27em;color:#d5e2e8}.deep .btn{background:#fff;color:var(--ink)}.deep .btn:hover{background:var(--red);color:#fff}.deep .note{margin-top:22px;font-size:15px;color:#b4c9d3;max-width:none}
 .tune{margin:clamp(34px,4vw,60px) 0 clamp(26px,3vw,40px)}.tune canvas,.lens canvas{display:block;width:100%;height:auto}.tune canvas{aspect-ratio:21/9;background:#04293b}.tune .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:16px 34px;margin-top:20px}.tune label{display:flex;align-items:center;gap:18px;flex:1 1 min(340px,100%);min-width:0;max-width:620px}.tune label span{white-space:nowrap}.tune input,.lens input{flex:1;min-width:0;height:32px;margin:0;accent-color:#ff5b4d;cursor:pointer}.tune output{min-width:2.6em;font:450 26px/1 var(--wide);font-variant-numeric:tabular-nums}.tune button{padding:13px 22px 14px;border:0;background:var(--red);color:#fff;font:inherit;font-weight:500;cursor:pointer}.tune button:hover{background:#fff;color:var(--ink)}.tune .ctl p{flex-basis:100%;margin:0;font:450 clamp(21px,1.9vw,32px)/1.2 var(--wide);letter-spacing:-.025em;color:#fff}.tune.bad .ctl p{color:#ff8a7f}
@@ -140,3 +140,8 @@ footer{background:var(--bg)}
 @media(max-width:800px){.lab[data-lab=sun] canvas{aspect-ratio:1/1.32!important}}
 .post.log .when span,.faultlog span{color:#a4aaae}
 @media(max-width:800px) and (max-height:760px) and (orientation:portrait){:is(#kutum,#bondor,#batighor),:is(#kutum,#bondor,#batighor) .pin{height:800px;min-height:0;position:relative}}
+/* home: the bands follow each other closely, so the page reads as one story */
+#how,#faults,#stories,main>.nums{--sp:clamp(76px,9.5vw,170px)}
+/* the robot, before its 3D model is here: the same view, standing in the same place */
+.fight .still{position:absolute;left:calc(63% - 1.4vw);top:43.7%;height:35.6%;width:auto;max-width:none;transform:translate(-50%,-50%);transition:opacity .5s}.fight.ready .still{opacity:0}
+@media(max-aspect-ratio:11/10){.fight .still{left:46.8%;top:44.7%;width:53.7%;height:auto}}
